@@ -1,0 +1,50 @@
+/* FreeSoo Codex V2 and admin mobile layout — isolated from legacy site CSS */
+.codex-v2-banner{margin-bottom:18px;padding:clamp(22px,4vw,36px)!important}
+.codex-v2-banner h1{font-size:clamp(1.9rem,5vw,3rem)!important}
+.codex-stats{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.codex-stats span{display:flex;align-items:center;gap:10px;border:1px solid #8b704a;padding:9px 14px;border-radius:7px;background:#1d241e}
+.codex-stats strong{color:#e2be80;font-size:1.3rem}
+.codex-v2-filter{margin:0 0 20px;padding:17px!important}
+.codex-v2-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:15px}
+.codex-v2-tabs button{min-width:0;min-height:42px;border:1px solid #856b48;border-radius:8px;background:#222a24;color:#d7c2a1;font-weight:700;cursor:pointer}
+.codex-v2-tabs button[aria-pressed=true]{background:linear-gradient(140deg,#4c3f2e,#234434);border-color:#e1b879;color:#fff0d4}
+.codex-v2-tabs button:focus-visible,.codex-admin-row:focus-visible{outline:2px solid #e5c18a;outline-offset:3px}
+.codex-search-label{display:block;margin:0 0 6px;color:#d0b58a;font-size:.86rem}
+.codex-v2-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;min-height:80px}
+.codex-v2-card{overflow:hidden;min-width:0;background:linear-gradient(160deg,#2b2a23,#151e1b);border:1px solid #98764d;border-radius:9px;box-shadow:0 8px 25px #0005}
+.codex-v2-art{height:175px;background:radial-gradient(circle,#605338,#1c251f);display:grid;place-items:center;color:#e5c08a;font:700 4.8rem Georgia,serif;border-bottom:1px solid #94754c}
+.codex-v2-art img{height:100%;width:100%;object-fit:cover}
+.codex-v2-body{padding:18px}
+.codex-v2-body h3{color:#f1d7ad!important;margin:12px 0}
+.codex-v2-body p{color:#d1c5b0;line-height:1.65;white-space:pre-wrap}
+.codex-v2-meta,.codex-v2-notes,.codex-v2-related{font-size:.8rem;color:#c5b18f;border-top:1px solid #8b715438;padding:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.codex-home-link{white-space:nowrap}
+.codex-admin-top{display:flex;gap:9px;margin-bottom:15px}
+.codex-editor-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.85fr);gap:18px;margin:20px 0}
+.codex-editor-form label{display:block;font-size:.88rem;color:#ead2aa;margin:12px 0}
+.codex-editor-form label>.input,.codex-editor-form label>.select{display:block;width:100%;margin-top:6px}
+.codex-editor-form textarea.input{min-height:100px;padding:12px;resize:vertical}
+.codex-form-coords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.codex-editor-buttons{display:flex;gap:9px;flex-wrap:wrap;margin:17px 0}
+.codex-editor-buttons .btn{flex:1 1 120px;white-space:normal}
+.codex-admin-rows{display:grid;gap:9px;margin-top:15px;max-height:550px;overflow-y:auto}
+.codex-admin-row{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:10px;background:#1b221e;border:1px solid #836947;border-radius:8px;padding:12px;color:#ebd8b8;text-align:left;overflow-wrap:anywhere}
+button.codex-admin-row{width:100%;cursor:pointer}
+button.codex-admin-row:hover{border-color:#e2b77d;background:#303328}
+.codex-admin-row .select{max-width:165px;flex:0 0 165px}
+.codex-admin-connection,.codex-admin-requests{margin:17px 0}
+.codex-connection-inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(95px,.65fr) auto;gap:10px}
+@media(max-width:960px){.codex-v2-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.codex-editor-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){
+ .codex-v2-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .codex-v2-tabs button{font-size:.77rem;padding:8px 4px}
+ .codex-v2-grid{grid-template-columns:minmax(0,1fr);gap:14px}
+ .codex-v2-art{height:180px}
+ .codex-editor-layout{gap:12px}
+ .codex-connection-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .codex-connection-inputs .btn{grid-column:1/-1}
+ .codex-admin-row .select{max-width:120px;flex-basis:120px}
+ .codex-admin-top .btn{flex:1;width:auto!important;text-align:center}
+ .codex-editor-form,.codex-admin-list,.codex-admin-connection,.codex-admin-requests{padding:17px!important}
+}
+@media(prefers-reduced-motion:reduce){.codex-v2-card,.codex-admin-row{transition:none}}
