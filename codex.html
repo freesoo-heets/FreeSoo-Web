@@ -18,7 +18,7 @@
 <div id="codexGrid" class="codex-v2-grid" aria-live="polite"></div>
 </main>
 <script type="module">
-import {authClient,initPublicPage} from './assets/member-auth.js';
+import {initPublicPage,fetchPublicCodex} from './assets/member-auth.js';
 if(await initPublicPage()){
  const $=id=>document.getElementById(id);
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,9 +26,14 @@ if(await initPublicPage()){
  const safeImage=value=>{try{const u=new URL(value,location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
  let entries=[],links=[],activeType='all',query=new URLSearchParams(location.search).get('q')||'';
  $('codexSearch').value=query;
- const {data,error}=await authClient.from('codex_entries').select('id,entry_type,name,summary,image_url,region,coordinate_x,coordinate_y,details,status,updated_at').eq('status','published').order('name',{ascending:true});
- if(error){$('codexResult').textContent='도감을 불러오지 못했습니다: '+error.message;}
- else{entries=data||[];const r=await authClient.from('codex_links').select('source_id,target_id,relation');if(!r.error)links=r.data||[];$('codexCount').textContent=entries.length;$('codexTypeCount').textContent=new Set(entries.map(x=>x.entry_type)).size;render();}
+ try{
+   const data=await fetchPublicCodex();
+   entries=Array.isArray(data.entries)?data.entries:[];
+   links=Array.isArray(data.links)?data.links:[];
+   $('codexCount').textContent=entries.length;
+   $('codexTypeCount').textContent=new Set(entries.map(x=>x.entry_type)).size;
+   render();
+ }catch(error){$('codexResult').textContent='도감을 불러오지 못했습니다: '+error.message;}
  function render(){
    const q=$('codexSearch').value.toLowerCase().trim();
    const list=entries.filter(x=>(activeType==='all'||x.entry_type===activeType)&&(!q||[x.name,x.summary,x.region,x.details?.notes].join(' ').toLowerCase().includes(q)));
