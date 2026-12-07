@@ -1,6 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FreeSoo 도감 관리</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/mir-theme.css">
-<link rel="stylesheet" href="assets/mobile-ui.css"><link rel="stylesheet" href="assets/codex-v2.css">
+<link rel="stylesheet" href="assets/mobile-ui.css">
+<link rel="stylesheet" href="assets/editor-v4.css"><link rel="stylesheet" href="assets/codex-v2.css">
 <style>html:not(.codex-admin-ready) #adminContent{visibility:hidden}</style></head>
 <body><main class="wrap section">
 <div class="codex-admin-top"><a class="btn btn-secondary" href="admin-console.html">← 통합 관리자</a><a class="btn btn-secondary" href="codex.html">도감 보기</a></div>
@@ -15,7 +16,11 @@
 <label>이미지 URL<input id="entryImage" class="input" type="url" placeholder="https://..."></label><div class="codex-image-upload"><label>이미지 파일 선택<input id="codexImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="uploadCodexImage" class="btn btn-secondary">이미지 업로드 · URL 연결</button></div>
 <label>지역 / 위치명<input id="entryRegion" class="input" maxlength="160"></label>
 <div class="codex-form-coords"><label>X 좌표<input id="entryX" class="input" type="number" step="1"></label><label>Y 좌표<input id="entryY" class="input" type="number" step="1"></label></div>
-<label>추가 정보 / 획득처 / 출현 조건<textarea id="entryNotes" class="input" rows="3" maxlength="3000"></textarea></label>
+<div class="codex-v3-fields">
+<label>등장 조건 / 권장 레벨<input id="entryLevel" class="input" maxlength="120" placeholder="예: 45레벨 이상"></label>
+<label>드롭 / 획득 / 판매 아이템<input id="entryDrops" class="input" maxlength="350" placeholder="아이템 이름 또는 획득처"></label>
+<label>등장·이동 경로 / 위치 힌트<input id="entryRoute" class="input" maxlength="300"></label>
+</div><label>추가 정보 / 주의사항<textarea id="entryNotes" class="input" rows="3" maxlength="3000"></textarea></label>
 <label>공개 상태<select id="entryStatus" class="select"><option value="draft">비공개 초안</option><option value="published">공개</option></select></label>
 <div class="codex-editor-buttons"><button type="submit" class="btn btn-primary" id="saveEntry">도감 저장</button><button type="button" class="btn btn-secondary" id="newEntry">새 항목</button><button type="button" class="btn btn-secondary" id="deleteEntry" disabled>현재 항목 삭제</button></div>
 <p class="muted" id="formMessage" role="status"></p>
@@ -24,7 +29,7 @@
 </section>
 <section class="hero-panel codex-admin-connection"><h2>도감 관계 연결</h2><p class="muted">예: 몬스터가 등장하는 사냥터, NPC의 위치, 아이템 획득처</p>
 <div class="codex-connection-inputs"><select id="linkSource" class="select"></select><select id="linkTarget" class="select"></select><input id="linkType" class="input" value="related" maxlength="40" aria-label="관계 유형"><button id="addLink" class="btn btn-primary" type="button">연결 추가</button></div><p id="linkMessage" role="status"></p><div id="existingLinks" class="codex-admin-rows"></div></section>
-<section class="hero-panel codex-admin-requests"><h2>회원 탈퇴 요청 접수함</h2><p class="muted">요청 상태 관리만 가능합니다. 이 화면에서 회원 계정이 삭제되지는 않습니다.</p><button type="button" id="refreshRequests" class="btn btn-secondary">요청 새로고침</button><div id="deleteRequests" class="codex-admin-rows"></div></section>
+
 </div></main>
 <script type="module">
 import {authClient} from './assets/admin-auth.js';
@@ -35,7 +40,7 @@ if(authError||!user){$('adminGate').textContent='로그인이 필요합니다.';
 else{
  const {data:admin,error}=await authClient.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!admin){$('adminGate').textContent='관리자 권한이 없습니다.';}
- else{currentUser=user;document.documentElement.classList.add('codex-admin-ready');$('adminGate').textContent='관리자 권한 확인 완료';await refresh();await loadRequests();}
+ else{currentUser=user;document.documentElement.classList.add('codex-admin-ready');$('adminGate').textContent='관리자 권한 확인 완료';await refresh();}
 }
 function show(msg){$('formMessage').textContent=msg}
 function option(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
@@ -57,7 +62,7 @@ function renderList(){
 function fill(x){
  $('entryId').value=x.id;$('entryType').value=x.entry_type;$('entryName').value=x.name;$('entrySummary').value=x.summary||'';
  $('entryImage').value=x.image_url||'';$('entryRegion').value=x.region||'';$('entryX').value=x.coordinate_x??'';$('entryY').value=x.coordinate_y??'';
- $('entryNotes').value=x.details?.notes||'';$('entryStatus').value=x.status;$('formTitle').textContent='도감 수정 · '+x.name;$('deleteEntry').disabled=false;show('수정할 항목을 선택했습니다.');
+ $('entryNotes').value=x.details?.notes||'';$('entryLevel').value=x.details?.level||'';$('entryDrops').value=x.details?.drops||'';$('entryRoute').value=x.details?.route||'';$('entryStatus').value=x.status;$('formTitle').textContent='도감 수정 · '+x.name;$('deleteEntry').disabled=false;show('수정할 항목을 선택했습니다.');
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function clear(){ $('codexForm').reset();$('entryId').value='';$('formTitle').textContent='도감 항목 등록';$('deleteEntry').disabled=true;show('새 항목 입력 준비');}
@@ -80,7 +85,7 @@ $('codexForm').addEventListener('submit',async ev=>{
  const name=$('entryName').value.trim();if(!name){show('이름을 입력해주세요.');return;}
  const image=$('entryImage').value.trim();if(image){try{const u=new URL(image);if(u.protocol!=='https:')throw Error('invalid');}catch{show('이미지 URL은 보안 연결(https://)만 입력해주세요.');return;}}
  const coords=id => $(id).value.trim()===''?null:Number($(id).value);
- const payload={entry_type:$('entryType').value,name,summary:$('entrySummary').value.trim(),image_url:image,region:$('entryRegion').value.trim(),coordinate_x:coords('entryX'),coordinate_y:coords('entryY'),details:{notes:$('entryNotes').value.trim()},status:$('entryStatus').value,updated_by:currentUser.id};
+ const payload={entry_type:$('entryType').value,name,summary:$('entrySummary').value.trim(),image_url:image,region:$('entryRegion').value.trim(),coordinate_x:coords('entryX'),coordinate_y:coords('entryY'),details:{...(entries.find(item=>item.id===$('entryId').value)?.details||{}),notes:$('entryNotes').value.trim(),level:$('entryLevel').value.trim(),drops:$('entryDrops').value.trim(),route:$('entryRoute').value.trim()},status:$('entryStatus').value,updated_by:currentUser.id};
  const id=$('entryId').value;const confirmText=payload.status==='published'?'변경사항을 공개 도감에 저장할까요?':'비공개 초안으로 저장할까요?';
  if(!confirm(confirmText))return;
  $('saveEntry').disabled=true;
@@ -116,22 +121,4 @@ $('addLink').onclick=async()=>{
  const {error}=await authClient.from('codex_links').insert({source_id,target_id,relation});
  $('linkMessage').textContent=error?error.message:'관계 연결 완료';if(!error)await refresh();
 };
-async function loadRequests(){
- const root=$('deleteRequests');root.textContent='요청 확인 중...';
- const {data,error}=await authClient.from('account_deletion_requests').select('id,user_id,status,created_at').order('created_at',{ascending:false}).limit(100);
- if(error){root.textContent='요청 조회 실패: '+error.message;return;}root.replaceChildren();
- if(!data.length){root.textContent='접수된 탈퇴 요청이 없습니다.';return;}
- for(const x of data){
-  const row=document.createElement('div');row.className='codex-admin-row';
-  const label=document.createElement('span');label.textContent='#'+x.id+' · '+x.user_id.slice(0,8)+' · '+x.status+' · '+new Date(x.created_at).toLocaleDateString('ko-KR');
-  const select=document.createElement('select');select.className='select';
-  for(const [value,label] of [['requested','요청됨'],['reviewing','검토중'],['cancelled','취소됨']])option(select,value,label);
-  select.value=x.status;select.onchange=async()=>{
-    if(!confirm('접수 상태를 변경할까요? 실제 계정 삭제는 이루어지지 않습니다.')){select.value=x.status;return;}
-    const {error}=await authClient.from('account_deletion_requests').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',x.id);
-    if(error){alert(error.message);select.value=x.status;}else await loadRequests();
-  };row.append(label,select);root.append(row);
- }
-}
-$('refreshRequests').onclick=loadRequests;
 </script></body></html>

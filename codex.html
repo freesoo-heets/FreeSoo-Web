@@ -2,7 +2,8 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FreeSoo · 미르 도감</title><meta name="description" content="FreeSoo 사냥터·몬스터·아이템·NPC 정보 도감">
 <link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/mir-theme.css">
-<link rel="stylesheet" href="assets/mobile-ui.css"><link rel="stylesheet" href="assets/codex-v2.css">
+<link rel="stylesheet" href="assets/mobile-ui.css">
+<link rel="stylesheet" href="assets/editor-v4.css"><link rel="stylesheet" href="assets/codex-v2.css">
 </head>
 <body>
 <header class="topbar"><div class="wrap topbar-inner"><a href="index.html" class="brand"><div class="brand-mark">秀</div><div class="brand-copy"><strong>FreeSoo 비공식 포털</strong><span>무협 정보 도감</span></div></a><a class="btn btn-secondary codex-home-link" href="guide-select.html">공략집</a></div></header>
@@ -12,7 +13,7 @@
 <div class="codex-stats"><span><strong id="codexCount">0</strong> 수록 항목</span><span><strong id="codexTypeCount">0</strong> 활성 분류</span></div></section>
 <div class="filter-box codex-v2-filter">
 <div id="typeTabs" class="codex-v2-tabs" aria-label="도감 분류"><button type="button" data-type="all" aria-pressed="true">전체</button><button type="button" data-type="hunting" aria-pressed="false">山 사냥터</button><button type="button" data-type="monster" aria-pressed="false">獸 몬스터</button><button type="button" data-type="item" aria-pressed="false">寶 아이템</button><button type="button" data-type="npc" aria-pressed="false">人 NPC</button></div>
-<label class="codex-search-label" for="codexSearch">도감 검색</label><input class="input" id="codexSearch" type="search" placeholder="이름 · 지역 · 설명 검색">
+<label class="codex-search-label" for="codexSearch">도감 검색</label><div class="codex-v3-search"><input class="input" id="codexSearch" type="search" placeholder="이름 · 아이템 · 지역 · 레벨 검색"><select id="regionFilter" class="select" aria-label="지역 선택"><option value="">전체 지역</option></select><button type="button" id="clearSearch" class="btn btn-secondary">검색 초기화</button></div>
 </div>
 <div class="section-head"><div><h2>도감 목록</h2><p class="muted" id="codexResult" role="status">데이터 확인 중...</p></div></div>
 <div id="codexGrid" class="codex-v2-grid" aria-live="polite"></div>
@@ -32,11 +33,14 @@ if(await initPublicPage()){
    links=Array.isArray(data.links)?data.links:[];
    $('codexCount').textContent=entries.length;
    $('codexTypeCount').textContent=new Set(entries.map(x=>x.entry_type)).size;
+   const regions=[...new Set(entries.map(x=>String(x.region||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ko'));
+   for(const region of regions){const opt=document.createElement('option');opt.value=region;opt.textContent=region;$('regionFilter').append(opt);}
    render();
  }catch(error){$('codexResult').textContent='도감을 불러오지 못했습니다: '+error.message;}
  function render(){
    const q=$('codexSearch').value.toLowerCase().trim();
-   const list=entries.filter(x=>(activeType==='all'||x.entry_type===activeType)&&(!q||[x.name,x.summary,x.region,x.details?.notes].join(' ').toLowerCase().includes(q)));
+   const region=$('regionFilter').value;
+   const list=entries.filter(x=>(activeType==='all'||x.entry_type===activeType)&&(!region||x.region===region)&&(!q||[x.name,x.summary,x.region,x.details?.notes,x.details?.level,x.details?.drops,x.details?.route].join(' ').toLowerCase().includes(q)));
    $('codexResult').textContent='검색 결과 '+list.length+'건';
    $('codexGrid').replaceChildren();
    if(!list.length){const empty=document.createElement('div');empty.className='codex-v2-empty';empty.textContent='현재 선택한 분류에 공개된 도감 정보가 없습니다. 기존 공략집은 정상적으로 이용할 수 있습니다.';const a=document.createElement('a');a.href='guide-select.html';a.className='btn btn-secondary';a.textContent='기존 공략집 바로가기 →';empty.append(a);$('codexGrid').append(empty);return;}
@@ -44,11 +48,13 @@ if(await initPublicPage()){
      const card=document.createElement('article');card.className='codex-v2-card';
      const t=types[x.entry_type]||['卷','기타'];const image=safeImage(x.image_url);
      const related=links.filter(l=>l.source_id===x.id||l.target_id===x.id).map(l=>entries.find(y=>y.id===(l.source_id===x.id?l.target_id:l.source_id))).filter(Boolean);
-     card.innerHTML='<div class="codex-v2-art">'+(image?'<img src="'+e(image)+'" loading="lazy" alt="">':'<span aria-hidden="true">'+t[0]+'</span>')+'</div><div class="codex-v2-body"><span class="badge">'+t[1]+'</span><h3>'+e(x.name)+'</h3><p>'+e(x.summary||'설명이 등록되지 않았습니다.')+'</p>'+(x.region?'<div class="codex-v2-meta">지역: '+e(x.region)+'</div>':'')+(x.coordinate_x!=null&&x.coordinate_y!=null?'<div class="codex-v2-meta">좌표: '+x.coordinate_x+', '+x.coordinate_y+'</div>':'')+(x.details?.notes?'<div class="codex-v2-notes">'+e(x.details.notes)+'</div>':'')+(related.length?'<div class="codex-v2-related">연관 정보: '+related.map(y=>'<a href="codex.html?q='+encodeURIComponent(y.name)+'">'+e(y.name)+'</a>').join(' · ')+'</div>':'')+'</div>';
+     card.innerHTML='<div class="codex-v2-art">'+(image?'<img src="'+e(image)+'" loading="lazy" alt="">':'<span aria-hidden="true">'+t[0]+'</span>')+'</div><div class="codex-v2-body"><span class="badge">'+t[1]+'</span><h3>'+e(x.name)+'</h3><p>'+e(x.summary||'설명이 등록되지 않았습니다.')+'</p>'+(x.region?'<div class="codex-v2-meta">지역: '+e(x.region)+'</div>':'')+(x.coordinate_x!=null&&x.coordinate_y!=null?'<div class="codex-v2-meta">좌표: '+x.coordinate_x+', '+x.coordinate_y+'</div>':'')+(x.details?.level?'<div class="codex-v2-meta">권장 레벨/조건: '+e(x.details.level)+'</div>':'')+(x.details?.drops?'<div class="codex-v2-meta">획득 아이템: '+e(x.details.drops)+'</div>':'')+(x.details?.route?'<div class="codex-v2-meta">이동 경로: '+e(x.details.route)+'</div>':'')+(x.details?.notes?'<div class="codex-v2-notes">'+e(x.details.notes)+'</div>':'')+(related.length?'<div class="codex-v2-related">연관 정보: '+related.map(y=>'<a href="codex.html?q='+encodeURIComponent(y.name)+'">'+e(y.name)+'</a>').join(' · ')+'</div>':'')+'</div>';
      $('codexGrid').append(card);
    }
  }
  $('codexSearch').addEventListener('input',render);
+ $('regionFilter').addEventListener('change',render);
+ $('clearSearch').addEventListener('click',()=>{$('codexSearch').value='';$('regionFilter').value='';activeType='all';for(const b of $('typeTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.type==='all'));history.replaceState(null,'',location.pathname);render();});
  $('typeTabs').addEventListener('click',event=>{const btn=event.target.closest('[data-type]');if(!btn)return;activeType=btn.dataset.type;for(const b of $('typeTabs').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn));render();});
 }
 </script></body></html>
