@@ -66,8 +66,8 @@ $('entryFilter').addEventListener('input',renderList);
 $('codexForm').addEventListener('submit',async ev=>{
  ev.preventDefault();if(!currentUser)return;
  const name=$('entryName').value.trim();if(!name){show('이름을 입력해주세요.');return;}
- const image=$('entryImage').value.trim();if(image){try{const u=new URL(image);if(!['http:','https:'].includes(u.protocol))throw Error('invalid');}catch{show('이미지 URL은 http 또는 https만 입력할 수 있습니다.');return;}}
- const coords=id=>$ (id).value.trim()===''?null:Number($(id).value);
+ const image=$('entryImage').value.trim();if(image){try{const u=new URL(image);if(u.protocol!=='https:')throw Error('invalid');}catch{show('이미지 URL은 보안 연결(https://)만 입력해주세요.');return;}}
+ const coords=id => $(id).value.trim()===''?null:Number($(id).value);
  const payload={entry_type:$('entryType').value,name,summary:$('entrySummary').value.trim(),image_url:image,region:$('entryRegion').value.trim(),coordinate_x:coords('entryX'),coordinate_y:coords('entryY'),details:{notes:$('entryNotes').value.trim()},status:$('entryStatus').value,updated_by:currentUser.id};
  const id=$('entryId').value;const confirmText=payload.status==='published'?'변경사항을 공개 도감에 저장할까요?':'비공개 초안으로 저장할까요?';
  if(!confirm(confirmText))return;
