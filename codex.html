@@ -34,7 +34,7 @@ if(await requireMember()){
    const list=entries.filter(x=>(activeType==='all'||x.entry_type===activeType)&&(!q||[x.name,x.summary,x.region,x.details?.notes].join(' ').toLowerCase().includes(q)));
    $('codexResult').textContent='검색 결과 '+list.length+'건';
    $('codexGrid').replaceChildren();
-   if(!list.length){$('codexGrid').textContent='이 분류에 등록된 공개 도감이 없습니다. 다른 분류를 선택해주세요.';return;}
+   if(!list.length){const empty=document.createElement('div');empty.className='codex-v2-empty';empty.textContent='현재 선택한 분류에 공개된 도감 정보가 없습니다. 기존 공략집은 정상적으로 이용할 수 있습니다.';const a=document.createElement('a');a.href='guide-select.html';a.className='btn btn-secondary';a.textContent='기존 공략집 바로가기 →';empty.append(a);$('codexGrid').append(empty);return;}
    for(const x of list){
      const card=document.createElement('article');card.className='codex-v2-card';
      const t=types[x.entry_type]||['卷','기타'];const image=safeImage(x.image_url);
