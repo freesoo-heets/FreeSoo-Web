@@ -1,0 +1,24 @@
+/* FreeSoo Guide Detail — martial codex look */
+body{background:radial-gradient(circle at 85% -10%,#3f2d2159,transparent 43%),#111715!important;color:#e9d9bb!important}
+.wrap{max-width:1000px!important}
+.top-bar{margin:0 0 18px!important}
+.back-btn,.page-badge{border:1px solid #89704b!important;background:linear-gradient(135deg,#352d23,#19201e)!important;color:#efdbb4!important;border-radius:8px!important}
+.guide-hero,.step-card{position:relative;border:1px solid #95754b!important;background:linear-gradient(142deg,#312c25,#1a211e 77%)!important;border-radius:10px!important;box-shadow:inset 0 0 0 4px #151a18,0 12px 35px #0005!important}
+.guide-hero{padding:clamp(22px,5vw,38px)!important}
+.guide-category,.step-index{background:linear-gradient(145deg,#604729,#2a3127)!important;color:#f0d5a2!important;border:1px solid #af8b58!important;border-radius:6px!important}
+.guide-title,.step-title{color:#f2dcb6!important;font-family:Georgia,"Noto Serif KR",serif!important;letter-spacing:-.025em!important}
+.guide-meta{color:#bca88c!important}
+.guide-desc,.step-text{color:#ddd2c0!important}
+.step-inner{padding:clamp(18px,4vw,28px)!important}
+.step-media{border:1px solid #80643f!important;background:#121917!important;border-radius:7px!important}
+.step-media img{object-fit:contain!important}
+.step-media-control{display:block;appearance:none;width:100%;padding:0;text-align:left;cursor:zoom-in}
+.step-media-control:focus-visible{outline:3px solid #e1b77d;outline-offset:3px}
+.video-badge{border-color:#d4ac71!important;background:#17211ce8!important}
+.video-badge::before{border-left-color:#d4ac71!important}
+.step-link-btn{background:linear-gradient(180deg,#375042,#1b3328)!important;color:#f6e3c0!important;border:1px solid #ac8856!important}
+.codex-detail-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;color:#dfc493;letter-spacing:.08em;font-family:Georgia,"Noto Serif KR",serif}
+.codex-detail-heading strong{font-size:.8rem;white-space:nowrap}
+.modal-box{overflow:visible!important;background:#0b1110;border:1px solid #977549!important}
+.modal-close{position:absolute!important;right:0!important;top:-48px!important;width:38px!important;height:38px!important;padding:0!important;border:1px solid #a38151!important;background:#302c23!important;color:#f0d5ab!important;border-radius:7px!important;display:grid!important;place-items:center;font-size:1rem!important}
+@media(max-width:760px){.top-bar{flex-direction:row!important;align-items:center!important}.back-btn{min-width:0!important;font-size:.83rem!important}.page-badge{font-size:.68rem!important}.guide-title{font-size:clamp(1.55rem,6.8vw,2.1rem)!important}.modal{padding:10px!important}.modal-close{width:36px!important;height:36px!important;top:-45px!important}.codex-detail-heading{font-size:.76rem}}
