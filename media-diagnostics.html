@@ -1,0 +1,69 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeSoo 미디어 점검</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/mir-theme.css"><link rel="stylesheet" href="assets/mobile-ui.css"><link rel="stylesheet" href="assets/editor-v4.css"></head>
+<body><main class="wrap section"><div class="controls"><a href="admin-console.html" class="btn btn-secondary">← 관리자 콘솔</a><a href="content-editor.html" class="btn btn-secondary">공략·무공 편집</a></div>
+<section class="hero-panel"><div class="eyebrow">FREESOO / MEDIA DIAGNOSTICS</div><h1>무공·공략 미디어 진단</h1>
+<p>원본 데이터는 수정하지 않고 링크 누락·주소 형식·동일 도메인 접근 상태를 확인합니다. 외부 영상 링크는 CORS와 권한 제한으로 판정할 수 없을 수 있습니다.</p><p id="gate" role="status">관리자 인증 중...</p></section>
+<div id="diagnosticsPanel" hidden>
+<section class="filter-box"><div class="controls"><button id="refresh" type="button" class="btn btn-secondary">전체 목록 다시 점검</button><button type="button" id="checkFiles" class="btn btn-primary">같은 도메인 링크 연결 확인</button><button type="button" id="copyMissing" class="btn btn-secondary">누락 항목 복사</button></div>
+<p id="progress" role="status">진단 준비</p></section>
+<div class="admin-stats"><div><span>무공 전체</span><strong id="skillTotal">—</strong></div><div><span>영상 누락</span><strong id="skillMissing">—</strong></div><div><span>공략 미디어</span><strong id="guideMedia">—</strong></div><div><span>URL 형식 오류</span><strong id="badUrls">—</strong></div></div>
+<section class="hero-panel"><h2>미디어 점검 결과</h2><div id="mediaRows" class="media-diagnostic-list" aria-live="polite"></div></section>
+</div></main><script type="module">
+import {authClient} from './assets/admin-auth.js';
+const $=id=>document.getElementById(id);
+let findings=[],admin=false;
+const {data:{user},error}=await authClient.auth.getUser();
+if(!error&&user){const {data,error:roleError}=await authClient.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();if(!roleError&&data){admin=true;$('gate').textContent='지정 관리자 인증 완료';$('diagnosticsPanel').hidden=false;await scan();}else $('gate').textContent='관리자 접근이 허용되지 않습니다.';}
+else $('gate').textContent='관리자 콘솔에서 먼저 로그인해주세요.';
+const isHttp=url=>{try{const u=new URL(url,location.href);return ['https:','http:'].includes(u.protocol)}catch{return false}};
+function add(source,name,kind,url){
+ const value=String(url||'').trim();
+ findings.push({source,name,kind,url:value,status:!value?'미등록':!isHttp(value)?'주소 형식 오류':'연결 미확인'});
+}
+async function scan(){
+ if(!admin)return;$('progress').textContent='공지·공략·무공 미디어 주소 점검 중...';
+ const [s,g]=await Promise.all([authClient.from('site_content').select('payload').eq('section','skills').single(),authClient.from('site_content').select('payload').eq('section','guides').single()]);
+ if(s.error||g.error){$('progress').textContent='콘텐츠 읽기 오류: '+(s.error?.message||g.error?.message);return;}
+ findings=[];const jobs=s.data.payload.jobs||[];const guides=g.data.payload||[];
+ for(const job of jobs)for(const skill of job.skills||[])add('무공',job.name+' · '+skill.name,'영상',skill.video);
+ for(const guide of guides){if(guide.thumbnail)add('공략',guide.title,'대표 이미지',guide.thumbnail);
+ for(const step of guide.steps||[]){if(step.img||step.image)add('공략',guide.title+' · '+(step.title||'STEP'),'이미지',step.img||step.image);
+ if(step.link)add('공략',guide.title+' · '+(step.title||'STEP'),'외부 링크',step.link);}}
+ $('skillTotal').textContent=jobs.reduce((n,j)=>n+(j.skills?.length||0),0);
+ $('skillMissing').textContent=findings.filter(f=>f.source==='무공'&&f.status==='미등록').length;
+ $('guideMedia').textContent=findings.filter(f=>f.source==='공략').length;
+ $('badUrls').textContent=findings.filter(f=>f.status==='주소 형식 오류').length;
+ $('progress').textContent='주소 구조 점검 완료 · 외부 미디어 실제 재생 검증은 별도 확인이 필요합니다.';
+ render();
+}
+function render(){
+ const root=$('mediaRows');root.replaceChildren();
+ if(!findings.length){root.textContent='검사할 미디어 주소가 없습니다.';return;}
+ for(const item of findings){
+  const row=document.createElement('div');row.className='media-diagnostic-row';
+  const left=document.createElement('div');const name=document.createElement('strong');name.textContent=item.name;
+  const detail=document.createElement('small');detail.textContent=item.source+' · '+item.kind+' · '+item.status;
+  left.append(name,detail);row.append(left);
+  if(item.url&&isHttp(item.url)){const a=document.createElement('a');a.className='btn btn-secondary';a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='열어 확인';row.append(a);}
+  root.append(row);
+ }
+}
+$('refresh').onclick=scan;
+$('checkFiles').onclick=async()=>{
+ let checked=0,failed=0;const local=findings.filter(x=>x.status==='연결 미확인'&&new URL(x.url,location.href).origin===location.origin);
+ $('checkFiles').disabled=true;
+ for(const item of local.slice(0,70)){
+  try{const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),7000);
+   try{const response=await fetch(item.url,{method:'HEAD',cache:'no-store',signal:controller.signal});item.status=response.ok?'HTTP '+response.status:'HTTP '+response.status+' 오류';if(!response.ok)failed++;}
+   finally{clearTimeout(timeout);}
+  }catch{item.status='접근 여부 확인 불가';}
+  checked++;
+ }
+ $('checkFiles').disabled=false;
+ $('progress').textContent='같은 도메인 '+checked+'건 확인 · HTTP 오류 '+failed+'건 · 외부 링크는 재생 보장 불가';render();
+};
+$('copyMissing').onclick=async()=>{
+ const text=findings.filter(x=>x.status==='미등록'||x.status==='주소 형식 오류'||/오류/.test(x.status)).map(x=>x.source+' / '+x.name+' / '+x.status).join('\n')||'누락 또는 오류 링크 없음';
+ try{await navigator.clipboard.writeText(text);$('progress').textContent='점검 결과 복사 완료';}catch{$('progress').textContent='클립보드 접근에 실패했습니다.';}
+};
+</script></body></html>
