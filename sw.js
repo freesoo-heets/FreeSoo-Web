@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v10-martial-theme';
+const CACHE_VERSION = 'v11-martial-mobile';
 const STATIC_CACHE = `freesoo-static-${CACHE_VERSION}`;
 const DATA_CACHE = `freesoo-data-${CACHE_VERSION}`;
 
