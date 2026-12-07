@@ -1,0 +1,110 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeSoo 공략·무공 개별 편집</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/mir-theme.css"><link rel="stylesheet" href="assets/mobile-ui.css"><link rel="stylesheet" href="assets/codex-v2.css"><link rel="stylesheet" href="assets/editor-v4.css"></head>
+<body><main class="wrap section">
+<div class="controls"><a href="admin-console.html" class="btn btn-secondary">← 관리자 콘솔</a><a href="media-diagnostics.html" class="btn btn-secondary">미디어 연결 진단</a></div>
+<section class="hero-panel"><div class="eyebrow">FREESOO / SAFE CONTENT EDITOR</div><h1>공략·무공 개별 편집 V4</h1><p>기존 데이터를 그대로 유지하면서 선택한 공략 또는 무공만 편집합니다. 저장 전 미리보기·변경 검토·백업이 제공됩니다.</p><p id="gate" role="status">관리자 인증 확인 중...</p></section>
+<div id="editorPanel" hidden>
+<section class="filter-box editor-toolbar">
+<label>콘텐츠 종류<select id="type" class="select"><option value="guides">공략</option><option value="skills">무공</option></select></label>
+<label>수정할 항목<select id="entry" class="select"></select></label>
+<button type="button" id="reload" class="btn btn-secondary">최신 데이터 다시 읽기</button>
+</section>
+<form class="hero-panel editor-form" id="form">
+<h2 id="selectedTitle">항목을 선택하세요</h2>
+<div class="editor-form-fields">
+<label>제목 / 무공명<input class="input" id="name" required maxlength="180"></label>
+<label id="categoryLabel">공략 분류<input class="input" id="category" maxlength="100"></label>
+<label id="imageLabel">공략 대표 이미지 URL<input class="input" id="thumbnail" type="url" placeholder="https://..."></label>
+<label>설명<textarea class="input" id="description" rows="5"></textarea></label>
+<label id="videoLabel" hidden>무공 영상 URL<input class="input" id="video" type="url" placeholder="https://..."></label>
+</div>
+<section id="guideStepsArea" class="editor-steps"><div class="section-head"><div><h3>공략 단계</h3><p class="muted">기존 STEP과 링크·이미지를 개별 수정할 수 있습니다.</p></div><button type="button" id="addStep" class="btn btn-secondary">+ STEP 추가</button></div><div id="steps"></div></section>
+<div class="controls"><button type="button" class="btn btn-secondary" id="preview">변경사항 미리보기</button><button type="button" class="btn btn-secondary" id="backup">현재 데이터 백업</button><button type="submit" class="btn btn-primary" id="save">선택 항목 저장</button></div>
+<p id="status" role="status" class="muted"></p>
+<div class="editor-preview" id="previewBox" hidden></div>
+</form></div></main>
+<script type="module">
+import {authClient} from './assets/admin-auth.js';
+const $=id=>document.getElementById(id),el=(tag,cls)=>{const n=document.createElement(tag);if(cls)n.className=cls;return n};
+let currentSection='guides',loaded=null,selected=null,me=null;
+const {data:{user},error:authError}=await authClient.auth.getUser();
+if(!authError&&user){
+ const {data:admin,error}=await authClient.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(!error&&admin){me=user;$('gate').textContent='지정 관리자 인증 완료';$('editorPanel').hidden=false;await load('guides');}
+ else $('gate').textContent='관리자 권한이 없습니다. 접근을 허용하지 않습니다.';
+}else $('gate').textContent='관리자 콘솔에서 로그인한 계정만 이용할 수 있습니다.';
+function say(text){$('status').textContent=text}
+function option(select,value,label){const n=el('option');n.value=value;n.textContent=label;select.append(n)}
+function getList(){return currentSection==='guides'?loaded.payload:loaded.payload.jobs.flatMap((job,j)=>job.skills.map((skill,i)=>({job,j,i,skill})))}
+async function load(section){
+ currentSection=section;selected=null;$('status').textContent='데이터 불러오는 중...';
+ const {data,error}=await authClient.from('site_content').select('payload,updated_at').eq('section',section).single();
+ if(error){say('데이터 조회 실패: '+error.message);return}
+ loaded=data;$('entry').replaceChildren();option($('entry'),'','항목 선택');
+ if(section==='guides')loaded.payload.forEach((x,i)=>option($('entry'),String(i),x.title||'공략 '+(i+1)));
+ else loaded.payload.jobs.forEach((job,j)=>job.skills.forEach((s,i)=>option($('entry'),j+':'+i,(job.name||job.id)+' · '+s.name)));
+ $('categoryLabel').hidden=section!=='guides';$('imageLabel').hidden=section!=='guides';$('guideStepsArea').hidden=section!=='guides';$('videoLabel').hidden=section!=='skills';
+ $('selectedTitle').textContent='편집할 항목 선택';$('form').reset();$('steps').replaceChildren();say('저장할 항목을 선택하세요.');
+}
+$('type').onchange=()=>load($('type').value);
+$('reload').onclick=()=>{if(confirm('현재 입력 중인 변경을 버리고 최신 데이터를 불러올까요?'))load(currentSection)};
+$('entry').onchange=()=>selectEntry();
+function selectEntry(){
+ const key=$('entry').value;if(!key||!loaded)return;
+ if(currentSection==='guides')selected={kind:'guide',index:Number(key),value:loaded.payload[Number(key)]};
+ else {const [j,i]=key.split(':').map(Number);selected={kind:'skill',j,i,value:loaded.payload.jobs[j].skills[i]};}
+ const item=selected.value;$('selectedTitle').textContent=item.title||item.name||'이름 없는 항목';
+ $('name').value=item.title||item.name||'';$('description').value=item.description??item.desc??'';
+ $('category').value=item.category||'';$('thumbnail').value=item.thumbnail||'';$('video').value=item.video||'';
+ $('steps').replaceChildren();if(selected.kind==='guide')(item.steps||[]).forEach(step=>appendStep(step));
+ $('previewBox').hidden=true;say('선택된 항목만 수정합니다. 원본의 다른 속성은 보존합니다.');
+}
+function makeLabel(text,value,kind='input'){
+ const l=el('label');l.textContent=text;const input=el(kind,'input');input.value=value||'';if(kind==='textarea')input.rows=3;
+ l.append(input);return [l,input];
+}
+function appendStep(step={}){
+ const wrap=el('div','editor-step');const head=el('div','editor-step-head');const title=el('strong');title.textContent='공략 단계';
+ const remove=el('button','btn btn-secondary');remove.type='button';remove.textContent='이 STEP 제거';remove.onclick=()=>{if(confirm('선택한 STEP을 편집기에서 제외할까요? 저장 전까지 원본은 유지됩니다.'))wrap.remove()};
+ head.append(title,remove);wrap.append(head);
+ for(const [key,label,kind] of [['title','STEP 제목','input'],['text','STEP 내용','textarea'],['img','이미지 URL','input'],['link','영상·참고 링크 URL','input']]){
+  const [l,input]=makeLabel(label,step[key]||step[key==='img'?'image':key]||'',kind);input.dataset.field=key;wrap.append(l);
+ }
+ wrap.dataset.original=JSON.stringify(step);$('steps').append(wrap);
+}
+$('addStep').onclick=()=>{if(!selected||selected.kind!=='guide')return;say('STEP을 추가했습니다.');appendStep()};
+function build(){
+ if(!selected)throw Error('수정할 항목을 먼저 선택해주세요.');
+ const old=selected.value;const name=$('name').value.trim();if(!name)throw Error('제목을 입력하세요.');
+ const result={...old};
+ if(selected.kind==='guide'){
+  result.title=name;result.description=$('description').value;result.category=$('category').value.trim();result.thumbnail=$('thumbnail').value.trim();
+  result.steps=[...$('steps').querySelectorAll('.editor-step')].map(node=>{const step={...JSON.parse(node.dataset.original)};for(const input of node.querySelectorAll('[data-field]')){step[input.dataset.field]=input.value;}return step;});
+  result.updatedAt=new Date().toISOString().slice(0,10);
+ }else{result.name=name;result.desc=$('description').value;result.video=$('video').value.trim();}
+ for(const url of [result.thumbnail,result.video,...(result.steps||[]).flatMap(step=>[step.img,step.link])])if(url&&/^javascript:/i.test(url.trim()))throw Error('허용되지 않는 URL입니다.');
+ if(result.thumbnail&&!/^https:\/\//.test(result.thumbnail))throw Error('대표 이미지에 HTTPS URL을 입력하세요.');
+ if(result.video&&!/^https:\/\//.test(result.video))throw Error('무공 영상에 HTTPS URL을 입력하세요.');
+ return result;
+}
+$('preview').onclick=()=>{try{const change=build();const box=$('previewBox');box.hidden=false;box.replaceChildren();const title=el('h3');title.textContent='변경사항 미리보기';const pre=el('pre');pre.textContent=JSON.stringify(change,null,2);box.append(title,pre);say('현재 선택한 항목의 변경사항을 확인하세요.')}catch(error){say(error.message)}};
+function download(text,filename){const blob=new Blob([text],{type:'application/json'}),url=URL.createObjectURL(blob);const link=el('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('backup').onclick=()=>{if(!loaded)return;say('콘텐츠 전체 백업을 이 브라우저에 다운로드합니다. 개인 정보는 포함되지 않은 공략/무공 JSON입니다.');download(JSON.stringify(loaded.payload,null,2),currentSection+'-backup.json');};
+$('form').onsubmit=async event=>{
+ event.preventDefault();if(!me)return;
+ let next;try{const changed=build();next=structuredClone(loaded.payload);
+ if(currentSection==='guides')next[selected.index]=changed;else next.jobs[selected.j].skills[selected.i]=changed;
+ const before=JSON.stringify(selected.value);if(before===JSON.stringify(changed)){say('변경사항이 없습니다.');return;}
+ const {data:latest,error}=await authClient.from('site_content').select('payload,updated_at').eq('section',currentSection).single();
+ if(error)throw error;
+ if(latest.updated_at!==loaded.updated_at)throw Error('다른 관리자 또는 편집기에서 변경되었습니다. 최신 데이터 확인 후 다시 수정해주세요.');
+ if(!confirm('선택 항목만 업데이트합니다. 변경 전 백업을 저장하고 진행할까요?'))return;
+ download(JSON.stringify(loaded.payload,null,2),currentSection+'-before-edit.json');
+ $('save').disabled=true;
+ const result=await authClient.from('site_content').update({payload:next,updated_at:new Date().toISOString(),updated_by:me.id}).eq('section',currentSection).eq('updated_at',loaded.updated_at).select('updated_at').maybeSingle();
+ if(result.error)throw result.error;
+ if(!result.data)throw Error('저장 충돌: 최신 데이터를 다시 불러오세요.');
+ await load(currentSection);say('선택한 항목을 저장했습니다.');
+ }catch(error){say('저장 실패: '+error.message)}finally{$('save').disabled=false;}
+};
+</script></body></html>
