@@ -31,7 +31,7 @@ import {authClient} from './assets/admin-auth.js';
 const $=id=>document.getElementById(id);
 let entries=[],links=[],currentUser=null;
 const {data:{user},error:authError}=await authClient.auth.getUser();
-if(authError||!user){$('adminGate').textContent='로그인이 필요합니다.';location.replace('login.html?next='+encodeURIComponent(location.pathname));}
+if(authError||!user){$('adminGate').textContent='로그인이 필요합니다.';location.replace('admin-console.html');}
 else{
  const {data:admin,error}=await authClient.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!admin){$('adminGate').textContent='관리자 권한이 없습니다.';}
