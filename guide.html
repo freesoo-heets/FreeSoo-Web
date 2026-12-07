@@ -342,12 +342,13 @@ body{background:radial-gradient(ellipse at 92% 0%,rgba(187,243,89,.07),transpare
 .step-media{border-color:rgba(237,245,231,.2)!important}
 @media(max-width:760px){.guide-hero{padding:20px!important}.step-inner{padding:18px!important}}
 </style>
+<link rel="stylesheet" href="assets/codex-detail.css">
 </head>
 <body>
   <div class="wrap">
     <div class="top-bar">
       <a href="guide-select.html" class="back-btn">← 공략 목록으로</a>
-      <div class="page-badge">FreeSoo Guide</div>
+      <div class="page-badge">FREESOO · 무협 도감</div>
     </div>
 
     <div id="guideDetail">
@@ -358,9 +359,9 @@ body{background:radial-gradient(ellipse at 92% 0%,rgba(187,243,89,.07),transpare
   </div>
 
   <!-- 영상 모달 -->
-  <div id="videoModal" class="modal" onclick="handleModalBackdrop(event)">
+  <div id="videoModal" class="modal" >
     <div class="modal-box">
-      <button class="modal-close" onclick="closeVideoModal()">닫기</button>
+      <button class="modal-close" id="closeVideo">닫기</button>
       <iframe
         id="videoFrame"
         src=""
@@ -371,9 +372,9 @@ body{background:radial-gradient(ellipse at 92% 0%,rgba(187,243,89,.07),transpare
   </div>
 
   <!-- 이미지 확대 모달 -->
-  <div id="imageModal" class="modal" onclick="handleImageBackdrop(event)">
+  <div id="imageModal" class="modal" >
     <div class="modal-box">
-      <button class="modal-close" onclick="closeImageModal()">닫기</button>
+      <button class="modal-close" id="closeImage">닫기</button>
       <img id="imageFrame" src="" alt="확대 이미지">
     </div>
   </div>
@@ -482,19 +483,19 @@ body{background:radial-gradient(ellipse at 92% 0%,rgba(187,243,89,.07),transpare
     function renderStepMedia(step) {
       if (step.img) {
         return `
-          <div class="step-media" onclick="openImageModal('${escapeHtml(step.img)}')">
+          <button type="button" class="step-media step-media-control" aria-label="공략 이미지 확대" data-image="${escapeHtml(step.img)}">
             <img src="${escapeHtml(step.img)}" alt="${escapeHtml(step.title || "가이드 이미지")}" loading="lazy">
-          </div>
+          </button>
         `;
       }
 
       if (step.link && isYoutubeUrl(step.link)) {
         const thumb = getYoutubeThumbnail(step.link);
         return `
-          <div class="step-media" onclick="openVideoModal('${escapeHtml(step.link)}')">
+          <button type="button" class="step-media step-media-control" aria-label="공략 영상 재생" data-video="${escapeHtml(step.link)}">
             <img src="${escapeHtml(thumb)}" alt="${escapeHtml(step.title || "유튜브 영상")}" loading="lazy">
             <div class="video-badge"></div>
-          </div>
+          </button>
         `;
       }
 
@@ -521,7 +522,7 @@ body{background:radial-gradient(ellipse at 92% 0%,rgba(187,243,89,.07),transpare
           <div class="guide-desc">${escapeHtml(guide.description || "")}</div>
         </section>
 
-        <section class="steps">
+        <div class="codex-detail-heading"><span>冒險記錄 · 공략 진행 단계</span><strong>${steps.length} STEP</strong></div><section class="steps">
           ${
             steps.length
               ? steps.map((step, index) => `
@@ -564,6 +565,11 @@ body{background:radial-gradient(ellipse at 92% 0%,rgba(187,243,89,.07),transpare
       }
     }
 
+    document.getElementById("guideDetail").addEventListener("click", e => {const button=e.target.closest("[data-image],[data-video]");if(!button)return;if(button.dataset.image)openImageModal(button.dataset.image);else if(button.dataset.video)openVideoModal(button.dataset.video);});
+    document.getElementById("closeVideo").addEventListener("click",closeVideoModal);
+    document.getElementById("closeImage").addEventListener("click",closeImageModal);
+    document.getElementById("videoModal").addEventListener("click",e=>{if(e.target.id==="videoModal")closeVideoModal();});
+    document.getElementById("imageModal").addEventListener("click",e=>{if(e.target.id==="imageModal")closeImageModal();});
     loadGuide();
     }
   </script>
