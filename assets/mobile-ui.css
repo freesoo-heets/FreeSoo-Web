@@ -1,0 +1,42 @@
+/* FreeSoo UI stability layer · STEP 24
+   New cross-page layout fixes are isolated here to avoid adding overrides
+   to the historical site.css file. */
+:root{--touch-target:44px}
+html,body{max-width:100%;overflow-x:clip}
+*,*::before,*::after{box-sizing:border-box}
+img,video,iframe{max-width:100%}
+input,select,textarea,button{font:inherit}
+button,a,input,select,textarea{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #e1bd80;outline-offset:3px}
+.wrap{min-width:0}
+.hero-panel,.card,.skill-card,.codex-v2-card{min-width:0}
+.member-actions{max-width:100%}
+.member-actions>span{min-width:0;overflow-wrap:anywhere}
+.member-actions>.btn{min-height:var(--touch-target)}
+.nav{z-index:30}
+.nav a{min-height:var(--touch-target);display:inline-flex;align-items:center}
+.menu-toggle{min-height:var(--touch-target)}
+.input,.select{font-size:16px}
+.controls>.btn,.controls>a.btn{min-height:var(--touch-target)}
+.section-head{min-width:0}
+.section-head>div{min-width:0}
+.viewer-panel{max-width:calc(100vw - 20px)}
+.modal-box{max-width:calc(100vw - 20px)}
+@media(max-width:760px){
+ .wrap{width:min(calc(100% - 24px),var(--max,1200px))!important}
+ .topbar-inner{min-width:0}
+ .brand{min-width:0}
+ .brand-copy{min-width:0;overflow:hidden}
+ .brand-copy strong{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .member-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .member-actions>span{grid-column:1/-1;text-align:right}
+ .member-actions>.btn{width:100%;min-width:0}
+ .skills-toolbar,.grid-3{min-width:0}
+ .skills-toolbar>*{min-width:0}
+ .section-head .btn{width:auto!important;max-width:100%}
+ .portal-feature .portal-actions>.btn{width:100%!important;min-width:0!important}
+ .viewer-navigation{max-width:100%}
+ .viewer-navigation>.btn{min-width:0}
+}
+@media(max-width:370px){.menu-toggle{padding:8px!important}.brand-copy span{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
