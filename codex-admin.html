@@ -27,11 +27,11 @@
 <section class="hero-panel codex-admin-requests"><h2>회원 탈퇴 요청 접수함</h2><p class="muted">요청 상태 관리만 가능합니다. 이 화면에서 회원 계정이 삭제되지는 않습니다.</p><button type="button" id="refreshRequests" class="btn btn-secondary">요청 새로고침</button><div id="deleteRequests" class="codex-admin-rows"></div></section>
 </div></main>
 <script type="module">
-import {authClient} from './assets/member-auth.js';
+import {authClient} from './assets/admin-auth.js';
 const $=id=>document.getElementById(id);
 let entries=[],links=[],currentUser=null;
 const {data:{user},error:authError}=await authClient.auth.getUser();
-if(authError||!user){$('adminGate').textContent='로그인이 필요합니다.';location.replace('login.html?next='+encodeURIComponent(location.pathname));}
+if(authError||!user){$('adminGate').textContent='로그인이 필요합니다.';location.replace('admin-console.html');}
 else{
  const {data:admin,error}=await authClient.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();
  if(error||!admin){$('adminGate').textContent='관리자 권한이 없습니다.';}

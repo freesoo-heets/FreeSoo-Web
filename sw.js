@@ -1,4 +1,4 @@
-const VERSION='v15-steps21-24';
+const VERSION='v16-public-admin-only';
 const CACHE='freesoo-public-assets-'+VERSION;
 const STATIC_ASSETS=['./manifest.json','./assets/logo.png','./assets/icon-192.png','./assets/icon-512.png','./assets/site.css','./assets/mir-theme.css','./assets/mobile-ui.css','./assets/codex-v2.css','./assets/codex-detail.css','./assets/mir-hero.svg','./assets/site.js'];
 self.addEventListener('install',event=>{event.waitUntil((async()=>{

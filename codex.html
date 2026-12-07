@@ -3,10 +3,10 @@
 <title>FreeSoo · 미르 도감</title><meta name="description" content="FreeSoo 사냥터·몬스터·아이템·NPC 정보 도감">
 <link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/mir-theme.css">
 <link rel="stylesheet" href="assets/mobile-ui.css"><link rel="stylesheet" href="assets/codex-v2.css">
-<style>html:not(.member-ready) body{visibility:hidden}</style></head>
+</head>
 <body>
 <header class="topbar"><div class="wrap topbar-inner"><a href="index.html" class="brand"><div class="brand-mark">秀</div><div class="brand-copy"><strong>FreeSoo 비공식 포털</strong><span>무협 정보 도감</span></div></a><a class="btn btn-secondary codex-home-link" href="guide-select.html">공략집</a></div></header>
-<div class="wrap member-nav"><div id="memberActions" class="member-actions"></div></div>
+
 <main class="wrap section">
 <section class="hero-panel codex-v2-banner"><span class="eyebrow">FREESOO · ENCYCLOPEDIA</span><h1>미르 도감</h1><p>사냥터, 몬스터, 아이템, NPC의 정보를 한곳에서 찾아보세요. 데이터는 관리자 검수 후 공개됩니다.</p>
 <div class="codex-stats"><span><strong id="codexCount">0</strong> 수록 항목</span><span><strong id="codexTypeCount">0</strong> 활성 분류</span></div></section>
@@ -18,17 +18,22 @@
 <div id="codexGrid" class="codex-v2-grid" aria-live="polite"></div>
 </main>
 <script type="module">
-import {authClient,requireMember} from './assets/member-auth.js';
-if(await requireMember()){
+import {initPublicPage,fetchPublicCodex} from './assets/member-auth.js';
+if(await initPublicPage()){
  const $=id=>document.getElementById(id);
  const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const types={hunting:['山','사냥터'],monster:['獸','몬스터'],item:['寶','아이템'],npc:['人','NPC']};
  const safeImage=value=>{try{const u=new URL(value,location.href);return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
  let entries=[],links=[],activeType='all',query=new URLSearchParams(location.search).get('q')||'';
  $('codexSearch').value=query;
- const {data,error}=await authClient.from('codex_entries').select('id,entry_type,name,summary,image_url,region,coordinate_x,coordinate_y,details,status,updated_at').eq('status','published').order('name',{ascending:true});
- if(error){$('codexResult').textContent='도감을 불러오지 못했습니다: '+error.message;}
- else{entries=data||[];const r=await authClient.from('codex_links').select('source_id,target_id,relation');if(!r.error)links=r.data||[];$('codexCount').textContent=entries.length;$('codexTypeCount').textContent=new Set(entries.map(x=>x.entry_type)).size;render();}
+ try{
+   const data=await fetchPublicCodex();
+   entries=Array.isArray(data.entries)?data.entries:[];
+   links=Array.isArray(data.links)?data.links:[];
+   $('codexCount').textContent=entries.length;
+   $('codexTypeCount').textContent=new Set(entries.map(x=>x.entry_type)).size;
+   render();
+ }catch(error){$('codexResult').textContent='도감을 불러오지 못했습니다: '+error.message;}
  function render(){
    const q=$('codexSearch').value.toLowerCase().trim();
    const list=entries.filter(x=>(activeType==='all'||x.entry_type===activeType)&&(!q||[x.name,x.summary,x.region,x.details?.notes].join(' ').toLowerCase().includes(q)));
