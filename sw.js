@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v13-skill-viewer';
+const CACHE_VERSION = 'v14-guide-codex';
 const STATIC_CACHE = `freesoo-static-${CACHE_VERSION}`;
 const DATA_CACHE = `freesoo-data-${CACHE_VERSION}`;
 
@@ -9,6 +9,7 @@ const STATIC_ASSETS = [
   './assets/icon-512.png',
   './assets/site.css',
   './assets/mir-theme.css',
+  './assets/codex-detail.css',
   './assets/mir-hero.svg',
   './assets/site.js'
 ];
