@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v11-martial-mobile';
+const CACHE_VERSION = 'v12-skill-video';
 const STATIC_CACHE = `freesoo-static-${CACHE_VERSION}`;
 const DATA_CACHE = `freesoo-data-${CACHE_VERSION}`;
 

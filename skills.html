@@ -64,7 +64,7 @@
         <strong id="viewerTitle">무공 영상</strong>
         <button type="button" class="btn btn-secondary" id="viewerClose">닫기</button>
       </div>
-      <video id="viewerVideo" controls preload="metadata" playsinline aria-label="무공 영상 확대 보기"></video>
+      <video id="viewerVideo" controls preload="metadata" playsinline aria-label="무공 영상 확대 보기"></video><p id="viewerError" class="viewer-error hidden" role="alert">영상을 재생할 수 없습니다. 관리자에게 영상 주소 확인을 요청해주세요.</p>
     </div>
   </div>
 
@@ -78,11 +78,19 @@
     const viewerVideo = document.getElementById('viewerVideo');
     const viewerTitle = document.getElementById('viewerTitle');
     let jobs = [];
+    const viewerError = document.getElementById('viewerError');
+    const jobThemes = [
+      {match:/전사/,theme:'warrior',symbol:'劍',sub:'검과 기백'},
+      {match:/술사|마법사/,theme:'mage',symbol:'炎',sub:'불꽃과 비술'},
+      {match:/도사/,theme:'taoist',symbol:'道',sub:'도술과 생명'}
+    ];
+    function skillTheme(name){return jobThemes.find(theme=>theme.match.test(String(name||'')))||{theme:'common',symbol:'武',sub:'무공 수련'};}
 
     document.getElementById('cdnText').textContent = window.FREESOO_CONFIG?.CDN_BASE || '사이트 상대 경로';
 
     function openViewer(src, title) {
       viewerTitle.textContent = title || '무공 영상';
+      viewerError.classList.add('hidden');
       viewerVideo.src = src;
       viewer.classList.add('open');
       document.body.style.overflow = 'hidden';
@@ -92,9 +100,11 @@
       viewerVideo.pause();
       viewerVideo.removeAttribute('src');
       viewerVideo.load();
+      viewerError.classList.add('hidden');
       viewer.classList.remove('open');
       document.body.style.overflow = '';
     }
+    viewerVideo.addEventListener('error',()=>viewerError.classList.remove('hidden'));
     document.getElementById('viewerClose').addEventListener('click', closeViewer);
     viewer.addEventListener('click', e => { if (e.target === viewer) closeViewer(); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && viewer.classList.contains('open')) closeViewer(); });
@@ -102,66 +112,30 @@
     function createMediaMarkup(skill) {
       const rawVideo = typeof skill.video === 'string' ? skill.video.trim() : '';
       const rawThumb = typeof skill.thumbnail === 'string' ? skill.thumbnail.trim() : '';
-      // Only present playable controls for explicitly linked files.
-      // Legacy filename conventions remain available to administrators for migration.
+      const theme = skillTheme(skill.jobName);
       if (!rawVideo) return '<div class="video-pending" role="status"><span>VIDEO PENDING</span><strong>영상 준비 중</strong><small>무공 설명은 정상적으로 이용할 수 있습니다.</small></div>';
       const videoPath = Freesoo.resolveMedia(rawVideo);
       const poster = rawThumb ? '<img class="video-poster" src="' + Freesoo.esc(Freesoo.resolveMedia(rawThumb)) + '" alt="' + Freesoo.esc(skill.name) + ' 썸네일" loading="lazy">' : '';
       return `
         <div class="media-wrap" data-video="${Freesoo.esc(videoPath)}" data-title="${Freesoo.esc(skill.name)}">
-          <div class="video-shell">
-            ${poster}
-            <div class="video-overlay" role="button" tabindex="0" aria-label="${Freesoo.esc(skill.name)} 영상 재생"><div class="play-badge"></div></div>
-          </div>
-          <div class="video-fallback muted hidden" role="status">영상 파일을 불러올 수 없습니다. 관리자에서 경로를 확인해주세요.</div>
+          <button type="button" class="video-launch" aria-label="${Freesoo.esc(skill.name)} 영상 확대 재생">
+            <span class="video-shell">
+              ${poster}
+              <span class="video-sigil" aria-hidden="true">${theme.symbol}</span>
+              <span class="video-cta"><span class="video-play-icon" aria-hidden="true">▶</span><strong>영상 재생</strong><small>탭하여 크게 보기</small></span>
+            </span>
+          </button>
+          <div class="video-fallback muted hidden" role="status">영상을 재생할 수 없습니다. 관리자에게 확인해주세요.</div>
         </div>
       `;
-    }
-
-    function loadCardVideo(mediaWrap) {
-      if (!mediaWrap || mediaWrap.dataset.loaded === '1' || mediaWrap.dataset.loading === '1') return;
-      mediaWrap.dataset.loading = '1';
-      const videoSrc = mediaWrap.dataset.video;
-      const title = mediaWrap.dataset.title || '무공 영상';
-      const shell = mediaWrap.querySelector('.video-shell');
-      const poster = mediaWrap.querySelector('.video-poster');
-      const overlay = mediaWrap.querySelector('.video-overlay');
-      const fallback = mediaWrap.querySelector('.video-fallback');
-      const video = document.createElement('video');
-      video.className = 'skill-video';
-      video.controls = true;
-      video.preload = 'metadata';
-      video.playsInline = true;
-      video.src = videoSrc;
-      video.addEventListener('loadedmetadata', () => {
-        mediaWrap.dataset.loaded = '1';
-        delete mediaWrap.dataset.loading;
-        if (poster) poster.style.display = 'none';
-        if (overlay) overlay.style.display = 'none';
-      }, { once: true });
-      video.addEventListener('error', () => {
-        if (poster) poster.style.display = 'none';
-        if (overlay) overlay.style.display = 'none';
-        video.remove();
-        delete mediaWrap.dataset.loading;
-        fallback?.classList.remove('hidden');
-      }, { once: true });
-      video.addEventListener('dblclick', () => openViewer(videoSrc, title));
-      shell.prepend(video);
-      video.play().catch(() => {});
     }
 
     function bindMediaEvents() {
       document.querySelectorAll('.media-wrap').forEach(mediaWrap => {
         const poster = mediaWrap.querySelector('.video-poster');
-        const overlay = mediaWrap.querySelector('.video-overlay');
         poster?.addEventListener('error', () => { poster.style.display = 'none'; }, { once: true });
-        overlay?.addEventListener('click', () => loadCardVideo(mediaWrap));
-        overlay?.addEventListener('keydown', e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            loadCardVideo(mediaWrap);
-          }
+        mediaWrap.querySelector('.video-launch')?.addEventListener('click', () => {
+          openViewer(mediaWrap.dataset.video, mediaWrap.dataset.title);
         });
       });
     }
@@ -186,8 +160,8 @@
       document.getElementById('countText').textContent = `검색 결과 ${filtered.length}개`;
       document.getElementById('skillCards').innerHTML = filtered.length
         ? filtered.map(skill => `
-            <article class="skill-card">
-              <div class="badge">${Freesoo.esc(skill.jobName)}</div>
+            <article class="skill-card skill-class-${skillTheme(skill.jobName).theme}">
+              <div class="skill-card-heading"><span class="skill-emblem" aria-hidden="true">${skillTheme(skill.jobName).symbol}</span><span class="badge">${Freesoo.esc(skill.jobName)}</span><span class="skill-class-caption">${skillTheme(skill.jobName).sub}</span></div>
               <h3>${Freesoo.esc(skill.name)}</h3>
               <p class="muted">${Freesoo.esc(skill.desc || '')}</p>
               ${createMediaMarkup(skill)}
