@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="assets/mobile-ui.css">
 <script src="site-config.js"></script>
 <script src="assets/site.js"></script>
-<style>html:not(.member-ready) body{visibility:hidden}</style>
+
   <title>FreeSoo 정보공유 포털</title>
   <meta name="description" content="프리수 공지, 공략집, 무공, 다운로드, 문의를 한곳에 모은 통합 포털" />
 </head>
@@ -34,7 +34,7 @@
   </div>
 </header>
 
-  <div class="wrap member-nav"><div id="memberActions" class="member-actions"></div></div>
+  
   <main>
     <!-- Game portal hero / quick navigation -->
     <section class="hero portal-hero">
@@ -134,8 +134,8 @@
   </footer>
 
   <script type="module">
-    import {requireMember,fetchMemberContent} from './assets/member-auth.js';
-    if(await requireMember()){
+    import {initPublicPage,fetchPublicContent} from './assets/member-auth.js';
+    if(await initPublicPage()){
     Freesoo.initMenu('home');
 
     function renderNoticeList(target, items) {
@@ -151,7 +151,7 @@
         : '<div class="empty">항목이 없습니다.</div>';
     }
 
-    fetchMemberContent('notices')
+    fetchPublicContent('notices')
       .then(r => (typeof r.json === 'function' ? r.json() : r))
       .then(data => {
         renderNoticeList(document.getElementById('noticeList'), (data.notices || []).sort(Freesoo.pinDateSort).slice(0, 3));
@@ -162,7 +162,7 @@
         renderNoticeList(document.getElementById('eventList'), []);
       });
 
-    fetchMemberContent('guides')
+    fetchPublicContent('guides')
       .then(r => (typeof r.json === 'function' ? r.json() : r))
       .then(list => {
         const el = document.getElementById('guideSpot');
@@ -182,7 +182,7 @@
         document.getElementById('guideSpot').innerHTML = '<div class="empty">공략 데이터를 불러오지 못했습니다.</div>';
       });
 
-    fetchMemberContent('skills')
+    fetchPublicContent('skills')
       .then(r => (typeof r.json === 'function' ? r.json() : r))
       .then(data => {
         const cards = [];
