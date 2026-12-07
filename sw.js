@@ -1,15 +1,15 @@
-const CACHE_VERSION = 'v9-secure';
+const CACHE_VERSION = 'v10-martial-theme';
 const STATIC_CACHE = `freesoo-static-${CACHE_VERSION}`;
 const DATA_CACHE = `freesoo-data-${CACHE_VERSION}`;
 
 const STATIC_ASSETS = [
-  './',
-  './index.html',
   './manifest.json',
   './assets/logo.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/site.css',
+  './assets/mir-theme.css',
+  './assets/mir-hero.svg',
   './assets/site.js'
 ];
 
