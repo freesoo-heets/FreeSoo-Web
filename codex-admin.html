@@ -1,0 +1,137 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FreeSoo 도감 관리</title><link rel="stylesheet" href="assets/site.css"><link rel="stylesheet" href="assets/mir-theme.css">
+<link rel="stylesheet" href="assets/mobile-ui.css"><link rel="stylesheet" href="assets/codex-v2.css">
+<style>html:not(.codex-admin-ready) #adminContent{visibility:hidden}</style></head>
+<body><main class="wrap section">
+<div class="codex-admin-top"><a class="btn btn-secondary" href="admin-console.html">← 통합 관리자</a><a class="btn btn-secondary" href="codex.html">도감 보기</a></div>
+<div class="hero-panel"><div class="eyebrow">FREESOO · CODEX OPERATIONS</div><h1>도감 관리</h1><p>신규 항목 등록, 개별 수정·삭제, 공개 전 검수, 도감 관계 연결을 관리합니다.</p><p id="adminGate" role="status">관리자 권한 확인 중...</p></div>
+<div id="adminContent">
+<section class="codex-editor-layout">
+<form id="codexForm" class="hero-panel codex-editor-form">
+<h2 id="formTitle">도감 항목 등록</h2><input id="entryId" type="hidden">
+<label>분류<select id="entryType" class="select" required><option value="hunting">사냥터</option><option value="monster">몬스터</option><option value="item">아이템</option><option value="npc">NPC</option></select></label>
+<label>이름<input id="entryName" class="input" required maxlength="120"></label>
+<label>설명<textarea id="entrySummary" class="input" rows="3" maxlength="1500"></textarea></label>
+<label>이미지 URL<input id="entryImage" class="input" type="url" placeholder="https://..."></label><div class="codex-image-upload"><label>이미지 파일 선택<input id="codexImageFile" type="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" id="uploadCodexImage" class="btn btn-secondary">이미지 업로드 · URL 연결</button></div>
+<label>지역 / 위치명<input id="entryRegion" class="input" maxlength="160"></label>
+<div class="codex-form-coords"><label>X 좌표<input id="entryX" class="input" type="number" step="1"></label><label>Y 좌표<input id="entryY" class="input" type="number" step="1"></label></div>
+<label>추가 정보 / 획득처 / 출현 조건<textarea id="entryNotes" class="input" rows="3" maxlength="3000"></textarea></label>
+<label>공개 상태<select id="entryStatus" class="select"><option value="draft">비공개 초안</option><option value="published">공개</option></select></label>
+<div class="codex-editor-buttons"><button type="submit" class="btn btn-primary" id="saveEntry">도감 저장</button><button type="button" class="btn btn-secondary" id="newEntry">새 항목</button><button type="button" class="btn btn-secondary" id="deleteEntry" disabled>현재 항목 삭제</button></div>
+<p class="muted" id="formMessage" role="status"></p>
+</form>
+<section class="hero-panel codex-admin-list"><h2>등록 항목 <span id="adminEntryCount">0</span></h2><input class="input" type="search" id="entryFilter" placeholder="이름·지역으로 검색"><div id="entryList" class="codex-admin-rows"></div></section>
+</section>
+<section class="hero-panel codex-admin-connection"><h2>도감 관계 연결</h2><p class="muted">예: 몬스터가 등장하는 사냥터, NPC의 위치, 아이템 획득처</p>
+<div class="codex-connection-inputs"><select id="linkSource" class="select"></select><select id="linkTarget" class="select"></select><input id="linkType" class="input" value="related" maxlength="40" aria-label="관계 유형"><button id="addLink" class="btn btn-primary" type="button">연결 추가</button></div><p id="linkMessage" role="status"></p><div id="existingLinks" class="codex-admin-rows"></div></section>
+<section class="hero-panel codex-admin-requests"><h2>회원 탈퇴 요청 접수함</h2><p class="muted">요청 상태 관리만 가능합니다. 이 화면에서 회원 계정이 삭제되지는 않습니다.</p><button type="button" id="refreshRequests" class="btn btn-secondary">요청 새로고침</button><div id="deleteRequests" class="codex-admin-rows"></div></section>
+</div></main>
+<script type="module">
+import {authClient} from './assets/member-auth.js';
+const $=id=>document.getElementById(id);
+let entries=[],links=[],currentUser=null;
+const {data:{user},error:authError}=await authClient.auth.getUser();
+if(authError||!user){$('adminGate').textContent='로그인이 필요합니다.';location.replace('login.html?next='+encodeURIComponent(location.pathname));}
+else{
+ const {data:admin,error}=await authClient.from('site_admins').select('user_id').eq('user_id',user.id).maybeSingle();
+ if(error||!admin){$('adminGate').textContent='관리자 권한이 없습니다.';}
+ else{currentUser=user;document.documentElement.classList.add('codex-admin-ready');$('adminGate').textContent='관리자 권한 확인 완료';await refresh();await loadRequests();}
+}
+function show(msg){$('formMessage').textContent=msg}
+function option(select,value,label){const o=document.createElement('option');o.value=value;o.textContent=label;select.append(o);}
+async function refresh(){
+ const [e,l]=await Promise.all([authClient.from('codex_entries').select('*').order('updated_at',{ascending:false}),authClient.from('codex_links').select('*').order('id',{ascending:false})]);
+ if(e.error){show('조회 실패: '+e.error.message);return;}entries=e.data||[];links=l.data||[];
+ $('adminEntryCount').textContent=entries.length;renderList();renderLinks();
+}
+function renderList(){
+ const q=$('entryFilter').value.toLowerCase().trim();const root=$('entryList');root.replaceChildren();
+ const filtered=entries.filter(x=>[x.name,x.region].join(' ').toLowerCase().includes(q));
+ if(!filtered.length){root.textContent='등록 항목이 없습니다.';return;}
+ for(const x of filtered){
+ const row=document.createElement('button');row.type='button';row.className='codex-admin-row';
+ row.textContent=x.name+' · '+({hunting:'사냥터',monster:'몬스터',item:'아이템',npc:'NPC'}[x.entry_type]||x.entry_type)+' · '+(x.status==='published'?'공개':'초안');
+ row.onclick=()=>fill(x);root.append(row);
+ }
+}
+function fill(x){
+ $('entryId').value=x.id;$('entryType').value=x.entry_type;$('entryName').value=x.name;$('entrySummary').value=x.summary||'';
+ $('entryImage').value=x.image_url||'';$('entryRegion').value=x.region||'';$('entryX').value=x.coordinate_x??'';$('entryY').value=x.coordinate_y??'';
+ $('entryNotes').value=x.details?.notes||'';$('entryStatus').value=x.status;$('formTitle').textContent='도감 수정 · '+x.name;$('deleteEntry').disabled=false;show('수정할 항목을 선택했습니다.');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function clear(){ $('codexForm').reset();$('entryId').value='';$('formTitle').textContent='도감 항목 등록';$('deleteEntry').disabled=true;show('새 항목 입력 준비');}
+$('newEntry').onclick=clear;
+$('uploadCodexImage').onclick=async()=>{
+ const file=$('codexImageFile').files?.[0];if(!file){show('이미지 파일을 선택하세요.');return;}
+ const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'})[file.type];
+ if(!ext||file.size>8*1024*1024){show('JPG, PNG, WebP 파일(8MB 이하)만 업로드할 수 있습니다.');return;}
+ const button=$('uploadCodexImage');button.disabled=true;show('이미지 업로드 중...');
+ const path='codex/'+crypto.randomUUID()+'.'+ext;
+ const {error}=await authClient.storage.from('freesoo-media').upload(path,file,{contentType:file.type,upsert:false});
+ if(error){show('업로드 실패: '+error.message);button.disabled=false;return;}
+ const {data}=authClient.storage.from('freesoo-media').getPublicUrl(path);
+ $('entryImage').value=data.publicUrl;show('업로드 완료 · 이미지 URL을 연결했습니다. 도감 저장 버튼을 눌러주세요.');button.disabled=false;
+};
+
+$('entryFilter').addEventListener('input',renderList);
+$('codexForm').addEventListener('submit',async ev=>{
+ ev.preventDefault();if(!currentUser)return;
+ const name=$('entryName').value.trim();if(!name){show('이름을 입력해주세요.');return;}
+ const image=$('entryImage').value.trim();if(image){try{const u=new URL(image);if(u.protocol!=='https:')throw Error('invalid');}catch{show('이미지 URL은 보안 연결(https://)만 입력해주세요.');return;}}
+ const coords=id => $(id).value.trim()===''?null:Number($(id).value);
+ const payload={entry_type:$('entryType').value,name,summary:$('entrySummary').value.trim(),image_url:image,region:$('entryRegion').value.trim(),coordinate_x:coords('entryX'),coordinate_y:coords('entryY'),details:{notes:$('entryNotes').value.trim()},status:$('entryStatus').value,updated_by:currentUser.id};
+ const id=$('entryId').value;const confirmText=payload.status==='published'?'변경사항을 공개 도감에 저장할까요?':'비공개 초안으로 저장할까요?';
+ if(!confirm(confirmText))return;
+ $('saveEntry').disabled=true;
+ const result=id?await authClient.from('codex_entries').update(payload).eq('id',id):await authClient.from('codex_entries').insert({...payload,created_by:currentUser.id});
+ $('saveEntry').disabled=false;
+ if(result.error){show('저장 실패: '+result.error.message);return;}
+ show('저장 완료');clear();await refresh();
+});
+$('deleteEntry').onclick=async()=>{
+ const id=$('entryId').value;if(!id)return;
+ const name=$('entryName').value;if(!confirm(name+' 항목을 영구 삭제할까요? 연결 관계도 삭제됩니다.'))return;
+ const {error}=await authClient.from('codex_entries').delete().eq('id',id);
+ if(error){show(error.message);return;}clear();await refresh();
+};
+function renderLinks(){
+ for(const id of ['linkSource','linkTarget'])$(id).replaceChildren();
+ option($('linkSource'),'','출발 항목 선택');option($('linkTarget'),'','연결 항목 선택');
+ for(const e of entries){option($('linkSource'),e.id,e.name);option($('linkTarget'),e.id,e.name);}
+ const root=$('existingLinks');root.replaceChildren();
+ for(const l of links){
+  const source=entries.find(x=>x.id===l.source_id)?.name||'삭제된 항목';
+  const target=entries.find(x=>x.id===l.target_id)?.name||'삭제된 항목';
+  const row=document.createElement('div');row.className='codex-admin-row';
+  const span=document.createElement('span');span.textContent=source+' → '+target+' · '+l.relation;
+  const del=document.createElement('button');del.type='button';del.className='btn btn-secondary';del.textContent='연결 해제';
+  del.onclick=async()=>{if(!confirm('이 연결을 해제할까요?'))return;const {error}=await authClient.from('codex_links').delete().eq('id',l.id);if(error)$('linkMessage').textContent=error.message;else await refresh();};
+  row.append(span,del);root.append(row);
+ }
+}
+$('addLink').onclick=async()=>{
+ const source_id=$('linkSource').value,target_id=$('linkTarget').value,relation=$('linkType').value.trim()||'related';
+ if(!source_id||!target_id||source_id===target_id){$('linkMessage').textContent='서로 다른 두 항목을 선택해주세요.';return;}
+ const {error}=await authClient.from('codex_links').insert({source_id,target_id,relation});
+ $('linkMessage').textContent=error?error.message:'관계 연결 완료';if(!error)await refresh();
+};
+async function loadRequests(){
+ const root=$('deleteRequests');root.textContent='요청 확인 중...';
+ const {data,error}=await authClient.from('account_deletion_requests').select('id,user_id,status,created_at').order('created_at',{ascending:false}).limit(100);
+ if(error){root.textContent='요청 조회 실패: '+error.message;return;}root.replaceChildren();
+ if(!data.length){root.textContent='접수된 탈퇴 요청이 없습니다.';return;}
+ for(const x of data){
+  const row=document.createElement('div');row.className='codex-admin-row';
+  const label=document.createElement('span');label.textContent='#'+x.id+' · '+x.user_id.slice(0,8)+' · '+x.status+' · '+new Date(x.created_at).toLocaleDateString('ko-KR');
+  const select=document.createElement('select');select.className='select';
+  for(const [value,label] of [['requested','요청됨'],['reviewing','검토중'],['cancelled','취소됨']])option(select,value,label);
+  select.value=x.status;select.onchange=async()=>{
+    if(!confirm('접수 상태를 변경할까요? 실제 계정 삭제는 이루어지지 않습니다.')){select.value=x.status;return;}
+    const {error}=await authClient.from('account_deletion_requests').update({status:select.value,updated_at:new Date().toISOString()}).eq('id',x.id);
+    if(error){alert(error.message);select.value=x.status;}else await loadRequests();
+  };row.append(label,select);root.append(row);
+ }
+}
+$('refreshRequests').onclick=loadRequests;
+</script></body></html>
