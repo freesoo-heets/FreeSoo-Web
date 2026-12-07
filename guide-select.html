@@ -40,7 +40,7 @@
         <div class="eyebrow">FREESOO · 武俠 CODEX</div>
         <h1>무협 공략 도감</h1>
         <p>모험의 기록을 한곳에. 등록된 공략을 분류와 검색으로 탐색하고, 관심 공략은 도감에 저장하세요.</p>
-        <div class="codex-overview"><div><strong id="codexTotal">—</strong><span>수록 공략</span></div><div><strong id="codexCategoryCount">—</strong><span>등록 분류</span></div><div><strong id="codexFavoriteCount">—</strong><span>나의 즐겨찾기</span></div></div>
+        <div class="codex-overview"><div><strong id="codexTotal">—</strong><span>수록 공략</span></div><div><strong id="codexCategoryCount">—</strong><span>등록 분류</span></div><div><strong id="codexFavoriteCount">—</strong><span>이 기기 즐겨찾기</span></div></div>
       </div>
       <div class="filter-box codex-filters" style="margin-top: 16px;"><div class="codex-section-label">도감 분류</div><div id="codexTabs" class="codex-tabs" role="group" aria-label="공략 유형"><button type="button" class="codex-tab active" data-codex-type="all" aria-pressed="true">전체</button><button type="button" class="codex-tab" data-codex-type="hunting" aria-pressed="false">사냥터</button><button type="button" class="codex-tab" data-codex-type="monster" aria-pressed="false">몬스터</button><button type="button" class="codex-tab" data-codex-type="item" aria-pressed="false">아이템</button><button type="button" class="codex-tab" data-codex-type="npc" aria-pressed="false">NPC</button><button type="button" class="codex-tab" data-codex-type="other" aria-pressed="false">기타 공략</button></div>
         <div class="grid-3">
@@ -81,11 +81,30 @@
     document.getElementById('codexTabs').addEventListener('click',e=>{const tab=e.target.closest('[data-codex-type]');if(!tab)return;codexType=tab.dataset.codexType;document.querySelectorAll('[data-codex-type]').forEach(btn=>{const active=btn===tab;btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));});renderGuides();});
     function updateCodexStats(){document.getElementById('codexTotal').textContent=guides.length;document.getElementById('codexCategoryCount').textContent=new Set(guides.map(g=>g.category).filter(Boolean)).size;document.getElementById('codexFavoriteCount').textContent=favoriteIds.size;}
 
-    const {authClient} = await import('./assets/member-auth.js');
-    const {data:{user:favoriteUser}} = await authClient.auth.getUser();
-    async function refreshFavorites(){const {data,error}=await authClient.from('member_favorites').select('guide_id');if(!error)favoriteIds=new Set((data||[]).map(x=>x.guide_id));updateCodexStats();renderGuides();}
-    document.getElementById('favoritesOnly').onclick=()=>{favoriteOnly=!favoriteOnly;document.getElementById('favoritesOnly').setAttribute('aria-pressed',String(favoriteOnly));document.getElementById('favoritesOnly').textContent=favoriteOnly?'★ 즐겨찾기만 보는 중':'☆ 즐겨찾기만 보기';renderGuides();};
-    document.getElementById('guideCards').addEventListener('click',async e=>{const button=e.target.closest('[data-favorite]');if(!button)return;e.preventDefault();const id=button.dataset.favorite;if(!favoriteUser)return;let error;if(favoriteIds.has(id)){({error}=await authClient.from('member_favorites').delete().eq('guide_id',id).eq('user_id',favoriteUser.id));}else{({error}=await authClient.from('member_favorites').insert({guide_id:id,user_id:favoriteUser.id}));}if(error){alert('즐겨찾기 저장 실패: '+error.message);return;}await refreshFavorites();});
+    // Bookmark IDs are kept only in the visitor's browser; no identity is collected.
+    const favoriteStorageKey='freesoo-local-favorites-v1';
+    function refreshFavorites(){
+      try{
+        const saved=JSON.parse(localStorage.getItem(favoriteStorageKey)||'[]');
+        favoriteIds=new Set(Array.isArray(saved)?saved.map(String):[]);
+      }catch{favoriteIds=new Set();}
+      updateCodexStats();renderGuides();
+    }
+    document.getElementById('favoritesOnly').onclick=()=>{
+      favoriteOnly=!favoriteOnly;
+      document.getElementById('favoritesOnly').setAttribute('aria-pressed',String(favoriteOnly));
+      document.getElementById('favoritesOnly').textContent=favoriteOnly?'★ 즐겨찾기만 보는 중':'☆ 즐겨찾기만 보기';
+      renderGuides();
+    };
+    document.getElementById('guideCards').addEventListener('click',e=>{
+      const button=e.target.closest('[data-favorite]');if(!button)return;
+      e.preventDefault();
+      const id=String(button.dataset.favorite||'');if(!id)return;
+      if(favoriteIds.has(id))favoriteIds.delete(id);else favoriteIds.add(id);
+      try{localStorage.setItem(favoriteStorageKey,JSON.stringify([...favoriteIds]));}
+      catch{alert('브라우저에 즐겨찾기를 저장할 수 없습니다. 브라우저 설정을 확인해주세요.');}
+      updateCodexStats();renderGuides();
+    });
 
     function getGuidePreview(guide) {
       return guide.thumbnail || (guide.steps && guide.steps[0] && (guide.steps[0].img || guide.steps[0].image)) || '';
