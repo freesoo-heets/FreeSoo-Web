@@ -187,3 +187,40 @@ html,body{max-width:100%;overflow-x:clip}
   .portal-feature .portal-actions>.btn{font-size:.76rem!important}
   .portal-feature h1{font-size:1.65rem!important}
 }
+
+
+/* Class-specific sigils and mobile-first video cards · FreeSoo */
+#skillCards .skill-card{--class-accent:#c5ad7e;--class-glow:rgba(190,153,96,.2);border-top:2px solid var(--class-accent)!important}
+#skillCards .skill-class-warrior{--class-accent:#d1a16e;--class-glow:rgba(194,105,65,.2)}
+#skillCards .skill-class-mage{--class-accent:#c58b83;--class-glow:rgba(184,73,77,.22)}
+#skillCards .skill-class-taoist{--class-accent:#88b2a0;--class-glow:rgba(80,151,122,.21)}
+.skill-card-heading{display:flex;align-items:center;gap:10px;margin-bottom:11px;min-width:0}
+.skill-card-heading .badge{margin:0!important}
+.skill-emblem{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border-radius:11px;color:#f4e9d8;font:700 1.4rem/1 Georgia,serif;border:1px solid var(--class-accent);background:linear-gradient(150deg,var(--class-glow),#121a18);text-shadow:0 0 12px var(--class-accent);box-shadow:inset 0 0 0 3px #0e1615}
+.skill-class-caption{font-size:.72rem;color:#a99c87;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#skillCards .skill-card>h3{margin:0 0 7px!important;font-size:1.24rem}
+#skillCards .skill-card>p{margin-top:2px!important}
+#skillCards .skill-card .media-wrap{width:100%}
+.video-launch{display:block;appearance:none;cursor:pointer;width:100%;padding:0;border:0;background:none;color:inherit;text-align:inherit;border-radius:10px}
+.video-launch:focus-visible{outline:3px solid #e8c788;outline-offset:4px}
+.video-launch .video-shell{display:grid;place-items:center;position:relative;width:100%;background:radial-gradient(ellipse at 48% 24%,var(--class-glow),transparent 65%),linear-gradient(150deg,#222b28,#0b1111)!important;border-color:var(--class-accent)!important;isolation:isolate}
+.video-launch .video-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.85}
+.video-launch .video-sigil{position:absolute;inset:auto 0 18%;font-family:Georgia,serif;font-size:clamp(5rem,13vw,8rem);font-weight:800;line-height:1;text-align:center;color:var(--class-accent);opacity:.15;text-shadow:0 8px 30px #000}
+.video-launch .video-cta{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;width:100%;height:100%;color:#f1ddbc;text-shadow:0 2px 8px #000}
+.video-launch .video-play-icon{display:grid;place-items:center;width:68px;height:68px;border:2px solid var(--class-accent);border-radius:50%;background:#111d1bd9;box-shadow:0 0 24px var(--class-glow);font-size:1.65rem;text-indent:4px;color:var(--class-accent);transition:transform .15s ease}
+.video-launch:is(:hover,:focus-visible) .video-play-icon{transform:scale(1.08)}
+.video-launch .video-cta strong{font-size:1rem;letter-spacing:.035em}
+.video-launch .video-cta small{font-size:.77rem;color:#d7c5a6}
+.viewer-error{color:#f1b7ac;text-align:center;padding:11px;font-size:.9rem}
+.video-pending{border-color:#796346!important;background:linear-gradient(150deg,#252821,#151c19)!important}
+@media(max-width:760px){
+ #skillCards .skill-card{padding:15px!important}
+ .skill-emblem{flex-basis:38px;width:38px;height:38px;font-size:1.2rem}
+ .skill-class-caption{margin-left:auto;font-size:.68rem}
+ .video-launch .video-play-icon{width:62px;height:62px}
+ .video-launch .video-sigil{font-size:6.5rem}
+ .video-launch .video-shell{aspect-ratio:1/1}
+ .viewer-panel{width:min(100%,520px);max-height:95dvh;overflow:auto}
+ .viewer video{width:100%;max-height:min(68dvh,95vw)}
+}
+@media(prefers-reduced-motion:reduce){.video-launch .video-play-icon{transition:none}}
