@@ -119,3 +119,71 @@ a{color:inherit}
  .portal-feature .portal-actions>.btn{font-size:.77rem!important;letter-spacing:-.05em}
 }
 @media(prefers-reduced-motion:reduce){.portal-shortcut{transition:none!important}}
+
+
+/* MARTIAL MOBILE POLISH · 2026-12-07 */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+.wrap,.skills-grid,.skills-toolbar,.hero-panel,.skill-card{min-width:0}
+.media-summary,#countText,.count{color:#d8bd84!important}
+.chip{background:linear-gradient(180deg,#302d24,#1f2420)!important;border:1px solid #796345!important;color:#dfc699!important;border-radius:7px!important;font-size:.8rem;line-height:1.35;padding:7px 11px}
+.chip-row{gap:8px!important}
+.play-badge{border:1px solid #d8b777!important;background:#1c251ecc!important;box-shadow:0 0 18px #c59a4420!important}
+.play-badge::before{border-left-color:#eac77e!important}
+.video-shell{border:1px solid #836a48!important;background:radial-gradient(circle at 50% 35%,#30352f 0%,#141c1b 48%,#090e0e 100%)!important;border-radius:8px!important;overflow:hidden}
+.video-shell:before{content:"";position:absolute;inset:11px;pointer-events:none;z-index:1;border:1px solid rgba(184,143,82,.25);border-radius:3px}
+.video-overlay{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:11px;background:radial-gradient(circle,transparent 5%,#080c0d38 95%)!important}
+.video-overlay::after{content:"무공 영상 재생";color:#e8d4ab;font-size:.82rem;letter-spacing:.06em;text-shadow:0 2px 5px #0009;font-weight:600}
+.media-wrap[data-loaded="1"] .video-shell:before{display:none}
+#skillCards{align-items:stretch}
+#skillCards .skill-card{display:flex;flex-direction:column;min-width:0;padding:20px!important}
+#skillCards .skill-card>p{line-height:1.55;min-height:2.7em;margin-bottom:8px}
+#skillCards .skill-card .media-wrap,#skillCards .skill-card .video-pending{margin-top:auto}
+#skillCards .skill-card h3{font-size:1.2rem;line-height:1.4}
+#skillCards .skill-card .badge{width:max-content}
+.skills-toolbar{gap:11px!important}
+.skills-toolbar .input,.skills-toolbar .select{min-height:48px}
+.portal-feature::after{display:none!important}
+.portal-feature{box-shadow:inset 0 0 0 3px #0e1515, inset 0 0 0 4px #ab8656,0 15px 40px #0007!important}
+.portal-feature .portal-actions>.btn{white-space:normal!important;overflow-wrap:normal;word-break:keep-all}
+.member-actions>span{color:#d7c5a6!important}
+.member-actions>.btn{line-height:1.3;text-align:center}
+@media(min-width:761px) and (max-width:1100px){
+  .skills-toolbar{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr)!important}
+}
+@media(max-width:760px){
+  .topbar{position:relative;z-index:10}
+  .topbar-inner{min-height:68px!important}
+  .brand{min-width:0;flex:1}
+  .brand-copy{min-width:0}
+  .brand-copy strong{display:block;white-space:nowrap;font-size:clamp(.85rem,3.8vw,1.1rem)!important}
+  .brand-copy span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.59rem!important}
+  .menu-toggle{flex:0 0 auto;min-height:42px;padding:7px 10px;font-size:.83rem!important}
+  .member-nav{margin-top:9px!important}
+  .member-actions>span{font-size:.72rem!important}
+  .member-actions>.btn{padding:9px 7px!important}
+  .portal-feature{min-height:370px!important;padding:35px 18px 27px!important}
+  .portal-kicker{max-width:100%;padding:6px 9px!important;font-size:clamp(.58rem,2.7vw,.75rem)!important;letter-spacing:.055em!important;white-space:normal}
+  .portal-feature h1{margin:19px 0 10px!important;font-size:clamp(1.72rem,7vw,2.45rem)!important}
+  .portal-feature p{font-size:clamp(.82rem,3.25vw,.98rem)!important;line-height:1.6!important}
+  .portal-feature .portal-actions{margin:15px 0 8px!important}
+  .portal-feature .portal-actions>.btn{min-height:48px!important}
+  .portal-feature-bottom{margin-top:14px!important;padding-top:14px!important}
+  .skills-toolbar{grid-template-columns:minmax(0,1fr)!important}
+  .chip-row{align-items:stretch}
+  .chip-row .chip{max-width:100%;overflow-wrap:anywhere}
+  #skillCards{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+  #skillCards .skill-card{padding:16px!important}
+  #skillCards .skill-card h3{font-size:1.12rem}
+  #skillCards .skill-card>p{min-height:0}
+  #skillCards .video-shell{aspect-ratio:1/1}
+  .section-head h2{font-size:1.55rem!important}
+  .hero-panel>h1{font-size:clamp(1.9rem,8vw,2.7rem)!important;overflow-wrap:break-word}
+  .hero-panel>p{font-size:.9rem;line-height:1.65}
+}
+@media(max-width:370px){
+  .brand-copy strong{font-size:.86rem!important}
+  .brand-mark{width:42px!important;height:42px!important;flex-basis:42px!important}
+  .portal-feature .portal-actions>.btn{font-size:.76rem!important}
+  .portal-feature h1{font-size:1.65rem!important}
+}
