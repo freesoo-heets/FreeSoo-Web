@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>후원상담 · FreeSoo 관리자</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <link rel="stylesheet" href="assets/mir-theme.css">
+  <link rel="stylesheet" href="assets/mobile-ui.css">
+  <style>
+    [hidden] { display: none !important; }
+    .quote-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+    .quote-layout form, .quote-layout fieldset, .quote-layout label { display: grid; gap: 10px; min-width: 0; }
+    .quote-layout fieldset { border: 0; margin: 0; padding: 0; }
+    .quote-row { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; }
+    .quote-row .input, #quoteMessage { width: 100%; min-width: 0; }
+    .quote-summary { position: sticky; top: 16px; }
+    @media (max-width: 780px) { .quote-layout { grid-template-columns: 1fr; } .quote-summary { position: static; } }
+    @media (max-width: 500px) { .quote-row { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+<main class="wrap section">
+  <a href="admin-console.html" class="btn btn-secondary">관리자 콘솔</a>
+  <h1>후원상담 · 견적</h1>
+  <p id="quoteGate" role="status">관리자 권한을 확인하는 중입니다.</p>
+  <div id="quoteWorkspace" class="quote-layout" hidden></div>
+</main>
+<script type="module" src="assets/donation-quote.js"></script>
+</body>
+</html>
