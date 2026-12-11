@@ -1,38 +1,7 @@
 const gate = document.getElementById('quoteGate');
 const workspace = document.getElementById('quoteWorkspace');
 
-const groups = [
-  ["장비", [
-    ["투구", "장신구 · 투구", "◈"],
-    ["벨트", "장신구 · 벨트", "◇"],
-    ["신발", "장신구 · 신발", "▰"],
-    ["목걸이", "장신구 · 목걸이", "♢"],
-    ["팔찌 1", "장신구 · 팔찌1", "◌"],
-    ["팔찌 2", "장신구 · 팔찌2", "◌"],
-    ["반지 1", "장신구 · 반지1", "○"],
-    ["반지 2", "장신구 · 반지2", "○"],
-    ["보호 반지", "보호 반지", "✦"],
-    ["마비 반지", "마비 반지", "✧"]
-  ]],
-  ["성장", [
-    ["기본후원", "기본후원", "◆"],
-    ["각성", "각성", "✦"],
-    ["야망", "야망", "▲"]
-  ]],
-  ["행운 목걸이", [
-    ["신규", "행운 목걸이 · 신규", "♢"],
-    ["이월", "행운 목걸이 · 이월", "↻"]
-  ]],
-  ["신비의신주", [
-    ["투구", "신비의신주 · 투구", "◈"],
-    ["벨트", "신비의신주 · 벨트", "◇"],
-    ["신발", "신비의신주 · 신발", "▰"]
-  ]],
-  ["피해 옵션", [
-    ["피해증가", "피해증가", "↑"],
-    ["피해감소", "피해감소", "↓"]
-  ]]
-];
+import { groups } from './donation-catalog.js';
 
 async function initialize() {
   const { authClient } = await import('./admin-auth.js');
@@ -47,7 +16,7 @@ async function initialize() {
     gate.textContent = '지정 관리자만 이용할 수 있습니다.';
     return;
   }
-  renderQuote();
+  renderQuote(authClient);
   gate.hidden = true;
   workspace.hidden = false;
   const { data: listener } = authClient.auth.onAuthStateChange(event => {
@@ -67,9 +36,10 @@ async function initialize() {
   });
 }
 
-function renderQuote() {
+function renderQuote(authClient) {
   workspace.innerHTML = `
     <form class="quote-character">
+      <details class="q-frame"><summary>고객 신청 내역</summary><p id="requestInboxStatus" role="status"></p><button type="button" class="btn btn-secondary" id="loadRequests">최근 신청 불러오기</button><ul id="requestInbox"></ul></details>
       <section class="q-frame q-character-window">
         <header class="q-heading"><h2>캐릭터창</h2><span id="slotCount"></span></header>
         <div class="q-character-fields">
@@ -178,25 +148,74 @@ function renderQuote() {
     title.textContent = label;
     button.append(icon, title, document.createElement('small'));
     button.addEventListener('click', () => {
-      if (rows.has(name)) {
-        removeItem(name);
-        return;
-      }
-      const row = find('quoteItemTemplate').content.firstElementChild.cloneNode(true);
-      row.querySelector('strong').textContent = name;
-      const remove = row.querySelector('button');
-      remove.setAttribute('aria-label', name + ' 삭제');
-      remove.addEventListener('click', () => {
-        removeItem(name);
-        if (button.isConnected) button.focus();
-        else find('categories').querySelector('[aria-pressed="true"]').focus();
-      });
-      rows.set(name, row);
-      items.append(row);
-      update();
+      if (rows.has(name)) removeItem(name);
+      else { appendItem(name, 1); update(); }
     });
     return button;
   }
+
+  function appendItem(name, quantity) {
+    const row = find('quoteItemTemplate').content.firstElementChild.cloneNode(true);
+    row.querySelector('strong').textContent = name;
+    row.querySelector('input').value = String(quantity);
+    const remove = row.querySelector('button');
+    remove.setAttribute('aria-label', name + ' 삭제');
+    remove.onclick = () => {
+      removeItem(name);
+      const origin = [...workspace.querySelectorAll('[data-product]')].find(button => button.dataset.product === name);
+      (origin || find('categories').querySelector('[aria-pressed="true"]')).focus();
+    };
+    rows.set(name, row);
+    items.append(row);
+  }
+
+  function loadIntoQuote(request) {
+    const fields = form.elements;
+    if ((rows.size || fields.character.value || fields.notes.value) && !window.confirm('작성 중인 품목과 요청사항을 이 신청 내용으로 바꿀까요?')) return;
+    rows.clear();
+    items.replaceChildren();
+    fields.character.value = request.character_name;
+    fields.notes.value = request.notes;
+    const quantities = new Map();
+    request.items.forEach((name, index) => quantities.set(name, Math.min(9999, (quantities.get(name) || 0) + request.quantities[index])));
+    for (const [name, quantity] of quantities) appendItem(name, quantity);
+    update();
+    fields.assignee.focus();
+  }
+
+  find('loadRequests').onclick = async event => {
+    const button = event.currentTarget;
+    const notice = find('requestInboxStatus');
+    const inbox = find('requestInbox');
+    button.disabled = true;
+    notice.textContent = '고객 신청을 불러오는 중입니다.';
+    try {
+      const {data, error} = await authClient.from('donation_requests')
+        .select('id,created_at,character_name,contact,notes,items,quantities')
+        .order('created_at', {ascending:false}).limit(30);
+      if (error) throw error;
+      inbox.replaceChildren(...data.map(request => {
+        const entry = document.createElement('li');
+        const summary = document.createElement('p');
+        const date = new Date(request.created_at).toLocaleString('ko-KR', {timeZone:'Asia/Seoul'});
+        summary.textContent = date + ' · ' + request.character_name + ' · ' + request.contact;
+        const products = document.createElement('p');
+        products.textContent = request.items.map((name, index) => name + ' × ' + request.quantities[index]).join(', ');
+        const load = document.createElement('button');
+        load.type = 'button';
+        load.className = 'btn btn-secondary';
+        load.textContent = '견적에 불러오기';
+        load.onclick = () => loadIntoQuote(request);
+        entry.append(summary, products, load);
+        return entry;
+      }));
+      notice.textContent = data.length ? '최근 신청 ' + data.length + '건' : '접수된 신청이 없습니다.';
+    } catch {
+      notice.textContent = '신청을 불러오지 못했습니다. 다시 시도해 주세요.';
+    } finally {
+      button.disabled = false;
+    }
+  };
 
   const categories = find('categories');
   const catalog = find('catalog');
