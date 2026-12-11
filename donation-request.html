@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프리수 후원상담 신청</title>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/donation-request.css">
+</head>
+<body>
+<main class="request-page">
+  <header class="request-header">
+    <a href="index.html">← 프리수 홈</a>
+    <h1>후원상담 신청</h1>
+    <p>원하는 아이템을 담고 연락처를 남겨 주세요. 담당자가 견적을 안내합니다.</p>
+  </header>
+  <form id="request-form">
+    <div class="request-grid">
+      <section class="request-panel" aria-labelledby="equipment-heading">
+        <h2 id="equipment-heading">1. 아이템 선택</h2>
+        <div class="equipment-board" aria-label="캐릭터 장비창">
+          <div id="slots-left" class="equipment-side"></div>
+          <div class="equipment-avatar" aria-hidden="true"><div class="avatar-emblem">✦</div></div>
+          <div id="slots-right" class="equipment-side"></div>
+        </div>
+        <div id="catalog-tabs" class="catalog-tabs" role="group" aria-label="아이템 종류"></div>
+        <div id="catalog-items" class="catalog-items"></div>
+      </section>
+      <section class="request-panel request-review" aria-labelledby="request-heading">
+        <h2 id="request-heading">2. 신청 내용 확인</h2>
+        <p id="empty-selection">선택한 아이템이 여기에 표시됩니다.</p>
+        <ul id="selected-items"></ul>
+        <label>캐릭터명<input name="character" maxlength="80" required placeholder="게임에서 사용하는 이름"></label>
+        <label>답변 받을 연락처<input name="contact" minlength="3" maxlength="120" required placeholder="카카오톡 ID 또는 전화번호"></label>
+        <label>요청사항 <small>선택</small><textarea name="notes" maxlength="1000" rows="3" placeholder="상담 시 확인할 내용을 적어 주세요"></textarea></label>
+        <label class="request-consent"><input name="consent" type="checkbox" required> 캐릭터명과 연락처를 상담 접수 및 답변에 사용하는 데 동의합니다.</label>
+        <button id="submit-request" class="request-submit" type="submit">상담 신청하기</button>
+        <p id="request-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+  </form>
+  <section id="request-success" class="request-panel" hidden>
+    <h2 tabindex="-1">상담 신청을 접수했습니다</h2>
+    <p>담당자가 남겨주신 연락처로 견적을 안내합니다.</p>
+    <p>접수번호 <strong id="receipt-number"></strong></p>
+    <a href="index.html">프리수 홈으로</a>
+  </section>
+</main>
+<script type="module" src="assets/donation-request.js"></script>
+</body>
+</html>
