@@ -70,7 +70,7 @@ async function initialize() {
 function renderQuote() {
   workspace.innerHTML = `
     <form class="quote-character">
-      <section class="q-frame">
+      <section class="q-frame q-character-window">
         <header class="q-heading"><h2>캐릭터창</h2><span id="slotCount"></span></header>
         <div class="q-character-fields">
           <label>캐릭터명<input class="input" name="character" maxlength="80" placeholder="캐릭터 이름" required></label>
@@ -78,8 +78,11 @@ function renderQuote() {
         </div>
         <div class="q-equipment">
           <div class="q-slots" id="leftSlots" aria-label="장비 슬롯 왼쪽"></div>
-          <div class="q-portrait" aria-hidden="true"><span class="q-halo"></span><span class="q-figure">♟</span><span class="q-plinth"></span></div>
-          <div class="q-slots" id="rightSlots" aria-label="장비 슬롯 오른쪽"></div>
+          <div class="q-portrait" aria-hidden="true">
+            <div class="q-warrior"><i class="q-sword"></i><i class="q-cape"></i><i class="q-legs"></i><i class="q-arms"></i><i class="q-armor"></i><i class="q-helm"></i></div>
+          </div>
+          <div class="q-slots" id="rightSlots" aria-label="오른쪽 장비 슬롯"></div>
+          <div class="q-slot-strip" id="bottomSlots" aria-label="하단 장비 슬롯"></div>
         </div>
       </section>
       <section class="q-frame">
@@ -211,7 +214,8 @@ function renderQuote() {
     if (index === 0) tab.click();
   });
   groups[0][1].forEach((product, index) => {
-    find(index < 5 ? 'leftSlots' : 'rightSlots').append(productButton(product, 'q-slot'));
+    const slotGroup = ['rightSlots', 'bottomSlots', 'bottomSlots', 'rightSlots', 'leftSlots', 'rightSlots', 'leftSlots', 'rightSlots', 'bottomSlots', 'bottomSlots'][index];
+    find(slotGroup).append(productButton(product, 'q-slot'));
   });
 
   form.addEventListener('submit', event => event.preventDefault());
