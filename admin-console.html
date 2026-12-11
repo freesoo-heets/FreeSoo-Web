@@ -10,7 +10,7 @@
 <section class="hero-panel admin-security-panel" style="margin:18px 0">
 <div class="section-head"><div><h2>관리자 전용 운영</h2><p class="muted">기존 관리자 계정을 보존하며 일반 방문자 정보는 수집하지 않습니다.</p></div></div>
 <p id="adminSessionInfo" role="status">지정 관리자만 로그인할 수 있습니다.</p>
-<div class="controls"><a href="content-editor.html" class="btn btn-primary">공략·무공 개별 편집</a><a href="media-diagnostics.html" class="btn btn-secondary">미디어 진단</a><a href="codex-admin.html" class="btn btn-secondary">도감 관리</a></div>
+<div class="controls"><a href="content-editor.html" class="btn btn-primary">공략·무공 개별 편집</a><a href="admin-donation-quote.html" class="btn btn-primary">후원상담 · 견적</a><a href="media-diagnostics.html" class="btn btn-secondary">미디어 진단</a><a href="codex-admin.html" class="btn btn-secondary">도감 관리</a></div>
 <h3>관리자 작업 이력</h3><div id="auditLog" class="member-admin-list">조회 중...</div>
 </section><div class="admin-layout"><nav aria-label="콘텐츠 선택"><button data-section="notices" class="btn btn-secondary">공지·이벤트</button><button data-section="guides" class="btn btn-secondary">공략집</button><button data-section="skills" class="btn btn-secondary">무공</button></nav>
 <div class="hero-panel"><h2 id="sectionTitle">공지·이벤트</h2><section class="admin-quick-edit"><h3>간편 콘텐츠 추가</h3><p class="muted">입력 후 JSON에 추가됩니다. 마지막에 JSON 검사 및 Supabase 저장을 진행하세요.</p><div class="grid-2"><input id="quickTitle" class="input" placeholder="제목"><input id="quickCategory" class="input" placeholder="분류 / 직업 ID (선택)"></div><textarea id="quickDescription" rows="3" style="min-height:88px" placeholder="설명 또는 공지 본문"></textarea><div class="controls"><button type="button" id="quickAdd" class="btn btn-secondary">현재 메뉴에 추가</button></div></section><p>콘텐츠를 JSON 형식으로 편집합니다. 저장 전 자동으로 브라우저 백업이 생성됩니다.</p>
